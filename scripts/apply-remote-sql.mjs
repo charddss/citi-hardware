@@ -59,7 +59,7 @@ for (const file of files) {
   }
   const sql = readFileSync(file, 'utf8')
   const label = file.split(/[\\/]/).slice(-1)[0]
-  // eslint-disable-next-line no-await-in-loop
+  // Sequential by design: statements must run in order.
   const success = await runSql(sql, label)
   if (success) ok += 1
   else failed += 1
