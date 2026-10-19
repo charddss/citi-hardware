@@ -29,11 +29,11 @@ export const DEFAULT_SETTINGS = {
   reservation_expiration_hours: '48',
   default_low_stock_threshold: '5',
   store_name: 'CitiHardware Iligan - Tibanga',
-  store_address: 'Poblacion, Tibanga, Iligan City, Philippines (placeholder - confirm with management)',
+  store_address: 'CitiHardware Iligan - Tibanga, Andres Bonifacio Ave, Iligan City, 9200 Lanao del Norte',
   store_phone: '+63 9XX XXX XXXX (placeholder)',
   store_hours: 'Mon-Sat 8:00 AM - 6:00 PM (placeholder)',
-  store_latitude: '',
-  store_longitude: '',
+  store_latitude: '8.2338621',
+  store_longitude: '124.2417299',
 }
 
 function emptyDb() {

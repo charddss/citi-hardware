@@ -102,6 +102,7 @@ The schema ships as numbered migrations in `supabase/migrations/`:
 | `0007_triggers_storage_grants.sql` | `trg_protect_profile`, storage bucket + policies, function grants |
 | `0008_seed.sql` | 10 categories, 86 sample products + initial inventory |
 | `0009_fix_cancel_allocation_release.sql` | Ensures cancellation releases allocated stock |
+| `0010_store_location.sql` | Verified store address + map pin coordinates |
 
 `supabase/setup.sql` is the single-file equivalent of all migrations (generated).
 
@@ -167,7 +168,11 @@ src/
 - **Live E2E (`scripts/e2e-smoke.mjs`):** 26 checks against the hosted Supabase project covering RLS, RPC guards, allocation lifecycle, quotations, audit logs
 - **Storage (`scripts/storage-smoke.mjs`):** staff upload/read/delete + anon write rejection
 
+## Store location (verified)
+- **Address:** CitiHardware Iligan - Tibanga, Andres Bonifacio Ave, Iligan City, 9200 Lanao del Norte
+- **Pin coordinates:** `8.2338621, 124.2417299` (cross-checked: OpenStreetMap "Citi Hardware" building + Wikimapia, agreeing within ~30 m)
+- Set in the `settings` table (migration `0010_store_location.sql`), demo mode defaults, and seed data. Add `VITE_GOOGLE_MAPS_API_KEY` to `.env` to render the interactive map on the Store Location page.
+
 ## Placeholders to confirm with management
-- Store address/phone/hours (Settings page + seed values are placeholders)
-- Map coordinates: leave empty until verified; the Store Location page falls back to external directions links
+- Phone number and operating hours (Settings page + seed values are placeholders)
 - Product images: seeded catalog uses demo data; upload real photos via Admin → Products

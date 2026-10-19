@@ -10,11 +10,11 @@ insert into public.settings (key, value, description) values
   ('quotation_expiry_days', '7', 'Days before an open quotation request expires.'),
   ('default_low_stock_threshold', '5', 'Default low-stock threshold applied to new products.'),
   ('store_name', 'CitiHardware Iligan - Tibanga', 'Display name of the store.'),
-  ('store_address', 'Poblacion, Tibanga, Iligan City, Philippines (placeholder - confirm with management)', 'Verified store address. Update after management confirmation.'),
+  ('store_address', 'CitiHardware Iligan - Tibanga, Andres Bonifacio Ave, Iligan City, 9200 Lanao del Norte', 'Verified store address.'),
   ('store_phone', '+63 9XX XXX XXXX (placeholder)', 'Store contact number.'),
   ('store_hours', 'Mon-Sat 8:00 AM - 6:00 PM (placeholder)', 'Store operating hours.'),
-  ('store_latitude', '', 'Verified latitude. Leave empty until confirmed.'),
-  ('store_longitude', '', 'Verified longitude. Leave empty until confirmed.'),
+  ('store_latitude', '8.2338621', 'Verified latitude (Citi Hardware, Andres Bonifacio Ave, Tibanga).'),
+  ('store_longitude', '124.2417299', 'Verified longitude (Citi Hardware, Andres Bonifacio Ave, Tibanga).'),
   ('promotions', '[{"title":"Cement Sale","subtitle":"Sample promo - bulk bag discounts","badge":"Sample promo"},{"title":"Paint Refresh Week","subtitle":"Sample promo - selected paints and primers","badge":"Sample promo"},{"title":"Tools Clearance","subtitle":"Sample promo - selected hand and power tools","badge":"Sample promo"}]', 'Homepage promotions (JSON array of {title, subtitle, badge}). Admin-editable.')
 on conflict (key) do nothing;
 
