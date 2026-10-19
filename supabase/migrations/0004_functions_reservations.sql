@@ -430,6 +430,8 @@ begin
     raise exception 'You can only cancel your own reservations.';
   end if;
 
+  v_had_allocation := v_res.status in ('confirmed', 'ready_for_pickup');
+
   update public.reservations
   set status = 'cancelled',
       cancelled_at = now(),
@@ -444,7 +446,6 @@ begin
     raise exception 'This reservation can no longer be cancelled (status must be pending, confirmed, or ready for pickup).';
   end if;
 
-  v_had_allocation := v_res.status in ('confirmed', 'ready_for_pickup');
   if v_had_allocation then
     perform public.release_allocation(p_id, 'Reservation cancelled');
   end if;

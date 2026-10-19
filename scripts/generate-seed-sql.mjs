@@ -64,7 +64,7 @@ for (const product of SEED_PRODUCTS) {
   inventoryRows.push(
     `  (${sqlStr(id)}, ${product.stock}, 0)`,
   )
-  movementPairs.push(`    (${sqlStr(id)}, ${product.stock})`)
+  movementPairs.push(`    (${sqlStr(id)}::uuid, ${product.stock}::integer)`)
 }
 
 lines.push('-- Products (sample data)')

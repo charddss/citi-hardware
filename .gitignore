@@ -12,3 +12,6 @@ npm-debug.log*
 .idea
 supabase/.temp
 supabase/.branches
+
+# E2E smoke test state
+.e2e-state.json
