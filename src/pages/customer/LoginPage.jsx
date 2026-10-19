@@ -9,7 +9,6 @@ import { Button } from '../../components/ui/Button.jsx'
 import { Input } from '../../components/ui/FormFields.jsx'
 import { loginSchema } from '../../utils/validators.js'
 import { errorMessage } from '../../services/errors.js'
-import { isSupabaseConfigured } from '../../lib/config.js'
 
 function homeFor(profile, fallback) {
   if (profile?.role === 'admin' || profile?.role === 'staff') return '/admin'
@@ -96,19 +95,6 @@ export default function LoginPage() {
             </Button>
           </div>
         </form>
-
-        {!isSupabaseConfigured && (
-          <div className="mt-6 rounded-lg bg-ink-50 p-3 text-xs text-ink-600">
-            <p className="font-semibold text-ink-800">Demo accounts</p>
-            <p className="mt-1">
-              customer@demo.test - customer
-              <br />
-              staff@demo.test / admin@demo.test - staff &amp; admin
-              <br />
-              Password for all: Demo1234!
-            </p>
-          </div>
-        )}
 
         <p className="mt-6 text-center text-sm text-ink-600">
           New to CitiHardware?{' '}

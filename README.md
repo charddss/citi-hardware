@@ -43,15 +43,7 @@ cp .env.example .env    # fill in your Supabase values (see below)
 npm run dev             # http://localhost:5173
 ```
 
-No Supabase keys configured? The app automatically runs in **demo mode** with seeded in-browser data — fully functional for evaluation.
-
-### Demo accounts (demo mode only)
-
-| Role     | Email               | Password    |
-| -------- | ------------------- | ----------- |
-| Admin    | `admin@demo.test`   | `Demo1234!` |
-| Staff    | `staff@demo.test`   | `Demo1234!` |
-| Customer | `customer@demo.test`| `Demo1234!` |
+No Supabase keys configured? The app automatically runs in **demo mode** with seeded in-browser data — fully functional for evaluation. Accounts are not pre-seeded: register a customer account freely, or use the staff/admin access code (`staff_registration_code` setting) to register with elevated roles.
 
 ### Environment variables (`.env`)
 
