@@ -5,7 +5,17 @@ function reservationView(db, reservation, includeItems = false) {
   if (!reservation) return null
   const view = { ...reservation }
   if (includeItems) {
-    view.items = db.reservation_items.filter((i) => i.reservation_id === reservation.id)
+    view.items = db.reservation_items
+      .filter((i) => i.reservation_id === reservation.id)
+      .map((item) => {
+        const product = db.products.find((p) => p.id === item.product_id)
+        return {
+          ...item,
+          product_name: item.product_name_snapshot || product?.name || 'Product',
+          product_unit: product?.unit || '',
+          product_image: product?.image_url || '',
+        }
+      })
   }
   return view
 }
@@ -124,7 +134,7 @@ export function createDemoReservationApi() {
       const db = loadDb()
       return db.reservations
         .filter((r) => r.customer_id === userId)
-        .map((r) => reservationView(db, r))
+        .map((r) => reservationView(db, r, true))
     },
 
     async getReservation(id) {

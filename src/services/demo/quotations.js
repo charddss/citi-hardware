@@ -6,7 +6,17 @@ function quotationView(db, quotation, includeItems = false) {
   const view = { ...quotation }
   delete view.password
   if (includeItems) {
-    view.items = db.quotation_items.filter((i) => i.quotation_id === quotation.id)
+    view.items = db.quotation_items
+      .filter((i) => i.quotation_id === quotation.id)
+      .map((item) => {
+        const product = db.products.find((p) => p.id === item.product_id)
+        return {
+          ...item,
+          product_name: item.product_name || product?.name || 'Product',
+          product_unit: product?.unit || '',
+          product_image: product?.image_url || '',
+        }
+      })
   }
   return view
 }
@@ -80,7 +90,7 @@ export function createDemoQuotationApi() {
       const db = loadDb()
       return db.quotations
         .filter((q) => q.customer_id === userId)
-        .map((q) => quotationView(db, q))
+        .map((q) => quotationView(db, q, true))
     },
 
     async getQuotation(id) {
