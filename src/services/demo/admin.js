@@ -51,7 +51,16 @@ export function createDemoAdminApi() {
       if (!quotation) throw new Error('Quotation not found.')
       return {
         ...quotation,
-        items: database.quotation_items.filter((i) => i.quotation_id === id),
+        items: database.quotation_items
+          .filter((i) => i.quotation_id === id)
+          .map((item) => {
+            const product = database.products.find((p) => p.id === item.product_id)
+            return {
+              ...item,
+              product_name: item.product_name || product?.name || 'Product',
+              product_unit: product?.unit || '',
+            }
+          }),
       }
     },
 
@@ -131,7 +140,16 @@ export function createDemoAdminApi() {
       if (!reservation) throw new Error('Reservation not found.')
       return {
         ...reservation,
-        items: database.reservation_items.filter((i) => i.reservation_id === id),
+        items: database.reservation_items
+          .filter((i) => i.reservation_id === id)
+          .map((item) => {
+            const product = database.products.find((p) => p.id === item.product_id)
+            return {
+              ...item,
+              product_name: item.product_name_snapshot || product?.name || 'Product',
+              product_unit: product?.unit || '',
+            }
+          }),
       }
     },
 
@@ -287,6 +305,14 @@ export function createDemoAdminApi() {
       const total = items.length
       const start = (page - 1) * pageSize
       return { items: items.slice(start, start + pageSize), total, page, pageSize }
+    },
+
+    async getProductAdmin(id) {
+      await delay()
+      staffProfile(db(), uid())
+      const product = db().products.find((p) => p.id === id)
+      if (!product) throw new Error('Product not found.')
+      return withAvailability(db(), product)
     },
 
     async createProduct(data) {
@@ -563,6 +589,21 @@ export function createDemoAdminApi() {
         reader.readAsDataURL(file)
       })
       return dataUrl
+    },
+
+    async updateSettings(entries) {
+      await delay(200)
+      // Settings writes are admin-only, mirroring the settings RLS policies.
+      const profile = db().profiles.find((p) => p.id === uid())
+      if (!profile || profile.role !== 'admin') {
+        throw new Error('Only administrators can change store settings.')
+      }
+      const database = db()
+      Object.entries(entries).forEach(([key, value]) => {
+        database.settings[key] = String(value ?? '')
+      })
+      saveDb(database)
+      return { ...database.settings }
     },
   }
 }

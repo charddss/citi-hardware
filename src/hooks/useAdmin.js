@@ -93,6 +93,12 @@ export function useAdminProducts(filters) {
   return useAdminQuery(['admin', 'products', filters], () => api().listProductsAdmin(filters))
 }
 
+export function useAdminProduct(id) {
+  return useAdminQuery(['admin', 'product', id], () => api().getProductAdmin(id), {
+    enabled: Boolean(id),
+  })
+}
+
 export function useCreateProduct() {
   const qc = useQueryClient()
   return useMutation({

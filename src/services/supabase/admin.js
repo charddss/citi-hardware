@@ -33,6 +33,27 @@ async function rpc(supabase, name, args) {
   return data
 }
 
+// Customer and admin views share one item shape: items[] with product info.
+function mapItems(rows) {
+  return (rows || []).map((item) => ({
+    ...item,
+    product_name: item.products?.name || item.product_name_snapshot || 'Product',
+    product_unit: item.products?.unit || '',
+  }))
+}
+
+function mapAdminQuotation(row) {
+  if (!row) return null
+  const { quotation_items, ...rest } = row
+  return { ...rest, items: mapItems(quotation_items) }
+}
+
+function mapAdminReservation(row) {
+  if (!row) return null
+  const { reservation_items, ...rest } = row
+  return { ...rest, items: mapItems(reservation_items) }
+}
+
 export function createSupabaseAdminApi(supabase) {
   return {
     // ---- Quotations --------------------------------------------------------
@@ -58,12 +79,12 @@ export function createSupabaseAdminApi(supabase) {
       const data = unwrap(
         await supabase
           .from('quotations')
-          .select('*, quotation_items (*, products ( id, unit, name ))')
+          .select('*, quotation_items (*, products ( id, unit, name, image_url ))')
           .eq('id', id)
           .maybeSingle(),
       )
       if (!data) throw new Error('Quotation not found.')
-      return data
+      return mapAdminQuotation(data)
     },
 
     async adminUpdateQuotation({ id, status, items, notes }) {
@@ -106,12 +127,12 @@ export function createSupabaseAdminApi(supabase) {
       const data = unwrap(
         await supabase
           .from('reservations')
-          .select('*, reservation_items (*, products ( id, unit, name ))')
+          .select('*, reservation_items (*, products ( id, unit, name, image_url ))')
           .eq('id', id)
           .maybeSingle(),
       )
       if (!data) throw new Error('Reservation not found.')
-      return data
+      return mapAdminReservation(data)
     },
 
     expireAll() {
@@ -210,14 +231,28 @@ export function createSupabaseAdminApi(supabase) {
         const needle = q.trim().replace(/[%_,()]/g, ' ')
         query = query.or(`name.ilike.%${needle}%,brand.ilike.%${needle}%`)
       }
-      const start = (page - 1) * pageSize
-      const { data, error, count } = await query
-        .order('name', { ascending: true })
-        .range(start, start + pageSize - 1)
+      if (!availability) {
+        const start = (page - 1) * pageSize
+        const { data, error, count } = await query
+          .order('name', { ascending: true })
+          .range(start, start + pageSize - 1)
+        if (error) throw new Error(friendlyError(error.message))
+        const items = (data || []).map(mapAdminProduct)
+        return { items, total: count ?? 0, page, pageSize }
+      }
+      // stock_status is computed, not a column: filter first, then paginate in JS.
+      const { data, error } = await query.order('name', { ascending: true })
       if (error) throw new Error(friendlyError(error.message))
-      let items = (data || []).map(mapAdminProduct)
-      if (availability) items = items.filter((p) => p.stock_status === availability)
-      return { items, total: count ?? 0, page, pageSize }
+      const filtered = (data || [])
+        .map(mapAdminProduct)
+        .filter((p) => p.stock_status === availability)
+      const start = (page - 1) * pageSize
+      return {
+        items: filtered.slice(start, start + pageSize),
+        total: filtered.length,
+        page,
+        pageSize,
+      }
     },
 
     stockMove({ product_id, type, quantity, notes }) {
@@ -374,6 +409,25 @@ export function createSupabaseAdminApi(supabase) {
       if (error) throw new Error(friendlyError(error.message))
       const { data } = supabase.storage.from('product-images').getPublicUrl(path)
       return data.publicUrl
+    },
+
+    async updateSettings(entries) {
+      const rows = Object.entries(entries).map(([key, value]) => ({ key, value: String(value ?? '') }))
+      unwrap(await supabase.from('settings').upsert(rows, { onConflict: 'key' }))
+      const saved = unwrap(await supabase.from('settings').select('key, value'))
+      const map = Object.fromEntries(saved.map((r) => [r.key, r.value]))
+      return {
+        reservation_expiration_hours: map.reservation_expiration_hours || '48',
+        quotation_expiry_days: map.quotation_expiry_days || '7',
+        default_low_stock_threshold: map.default_low_stock_threshold || '5',
+        store_name: map.store_name || '',
+        store_address: map.store_address || '',
+        store_phone: map.store_phone || '',
+        store_hours: map.store_hours || '',
+        store_latitude: map.store_latitude || '',
+        store_longitude: map.store_longitude || '',
+        promotions: map.promotions || '[]',
+      }
     },
   }
 }
