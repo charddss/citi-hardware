@@ -15,6 +15,8 @@ const FIELD_HINTS = {
   reservation_expiration_hours: 'Hours before an unconfirmed reservation auto-expires.',
   quotation_expiry_days: 'Days before a prepared quotation auto-expires.',
   default_low_stock_threshold: 'Fallback threshold for newly created products.',
+  staff_registration_code:
+    'Code customers must enter to register as staff or admin. Hide this from customers.',
 }
 
 function SettingsForm({ initial, canEdit }) {
@@ -160,6 +162,15 @@ function SettingsForm({ initial, canEdit }) {
               hint={FIELD_HINTS.default_low_stock_threshold}
               disabled={!canEdit || busy}
               onChange={(e) => set('default_low_stock_threshold', e.target.value)}
+            />
+          </div>
+          <div className="mt-4">
+            <Input
+              label="Staff/admin registration code"
+              value={values.staff_registration_code || ''}
+              hint={FIELD_HINTS.staff_registration_code}
+              disabled={!canEdit || busy}
+              onChange={(e) => set('staff_registration_code', e.target.value)}
             />
           </div>
         </section>

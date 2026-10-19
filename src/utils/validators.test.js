@@ -47,6 +47,36 @@ describe('registerSchema', () => {
     const result = registerSchema.safeParse({ ...valid, password: 'abc', confirmPassword: 'abc' })
     expect(result.success).toBe(false)
   })
+
+  it('defaults to the customer role without an access code', () => {
+    const result = registerSchema.safeParse(valid)
+    expect(result.success).toBe(true)
+    expect(result.data.role).toBe('customer')
+    expect(result.data.accessCode).toBe('')
+  })
+
+  it('requires an access code for staff and admin roles', () => {
+    const staff = registerSchema.safeParse({ ...valid, role: 'staff' })
+    expect(staff.success).toBe(false)
+    expect(firstError(staff.error)).toMatch(/access code/i)
+
+    const admin = registerSchema.safeParse({ ...valid, role: 'admin' })
+    expect(admin.success).toBe(false)
+  })
+
+  it('accepts staff and admin roles with an access code', () => {
+    expect(
+      registerSchema.safeParse({ ...valid, role: 'staff', accessCode: 'CITIHARD2026' }).success,
+    ).toBe(true)
+    expect(
+      registerSchema.safeParse({ ...valid, role: 'admin', accessCode: 'CITIHARD2026' }).success,
+    ).toBe(true)
+  })
+
+  it('rejects unknown roles', () => {
+    const result = registerSchema.safeParse({ ...valid, role: 'superuser' })
+    expect(result.success).toBe(false)
+  })
 })
 
 describe('productSchema', () => {

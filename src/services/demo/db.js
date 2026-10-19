@@ -1,33 +1,10 @@
 const DB_KEY = 'citihardware_demo_db_v1'
 import { SEED_CATEGORIES, SEED_PRODUCTS, SEED_SETTINGS } from '../../data/seed-data.js'
 
-export const DEMO_ACCOUNTS = [
-  {
-    email: 'admin@demo.test',
-    password: 'Demo1234!',
-    full_name: 'Demo Administrator',
-    phone: '09170000001',
-    role: 'admin',
-  },
-  {
-    email: 'staff@demo.test',
-    password: 'Demo1234!',
-    full_name: 'Demo Staff',
-    phone: '09170000002',
-    role: 'staff',
-  },
-  {
-    email: 'customer@demo.test',
-    password: 'Demo1234!',
-    full_name: 'Demo Customer',
-    phone: '09170000003',
-    role: 'customer',
-  },
-]
-
 export const DEFAULT_SETTINGS = {
   reservation_expiration_hours: '48',
   default_low_stock_threshold: '5',
+  staff_registration_code: 'CITIHARD2026',
   store_name: 'CitiHardware Iligan - Tibanga',
   store_address: 'CitiHardware Iligan - Tibanga, Andres Bonifacio Ave, Iligan City, 9200 Lanao del Norte',
   store_phone: '+63 9XX XXX XXXX (placeholder)',
@@ -52,23 +29,6 @@ function emptyDb() {
     session: null,
     _seq: 1,
   }
-}
-
-function seedProfiles(db) {
-  DEMO_ACCOUNTS.forEach((acc) => {
-    if (db.profiles.some((p) => p.email === acc.email)) return
-    db.profiles.push({
-      id: `demo-user-${acc.role}`,
-      email: acc.email,
-      password: acc.password,
-      full_name: acc.full_name,
-      phone: acc.phone,
-      role: acc.role,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-  })
 }
 
 export function getSetting(db, key, fallback = '') {
@@ -148,7 +108,6 @@ export function loadDb() {
   Object.entries(emptyDb()).forEach(([key, fallback]) => {
     if (db[key] === undefined) db[key] = fallback
   })
-  seedProfiles(db)
   seedCatalog(db)
   return db
 }

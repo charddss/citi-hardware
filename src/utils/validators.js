@@ -16,10 +16,16 @@ export const registerSchema = z
       .regex(/^[0-9+\-\s()]+$/, 'Phone number contains invalid characters'),
     password: z.string().min(8, 'Password must be at least 8 characters'),
     confirmPassword: z.string(),
+    role: z.enum(['customer', 'staff', 'admin']).optional().default('customer'),
+    accessCode: z.string().optional().default(''),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword'],
+  })
+  .refine((data) => data.role === 'customer' || data.accessCode.trim().length > 0, {
+    message: 'Access code is required for staff or admin registration',
+    path: ['accessCode'],
   })
 
 export const profileSchema = z.object({

@@ -27,11 +27,13 @@ export function createSupabaseAuthApi(supabase) {
       return { user: data.user, profile }
     },
 
-    async signUp({ fullName, email, password, phone }) {
+    async signUp({ fullName, email, password, phone, role = 'customer', accessCode = '' }) {
+      const meta = { full_name: fullName, phone, role }
+      if (accessCode) meta.access_code = accessCode
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName, phone } },
+        options: { data: meta },
       })
       if (error) throw new Error(normalizeAuthError(error))
       const profile = data.user ? await fetchProfile(data.user.id) : null
@@ -69,5 +71,7 @@ function normalizeAuthError(error) {
   if (msg.includes('already registered')) return 'An account with this email already exists.'
   if (msg.includes('Email not confirmed'))
     return 'Please confirm your email address before signing in.'
+  if (msg.includes('Database error saving new user'))
+    return 'Registration failed. If you selected staff or admin, double-check the access code.'
   return msg
 }

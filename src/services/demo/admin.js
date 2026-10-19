@@ -476,8 +476,7 @@ export function createDemoAdminApi() {
       await delay()
       staffProfile(db(), uid())
       const { q = '', role = '', page = 1, pageSize = 20 } = filters
-      let items = db().profiles.filter((p) => p.email !== 'admin@demo.test' || true)
-      items = items.filter((p) => !String(p.id).startsWith('demo-user-admin') || true)
+      let items = [...db().profiles]
       if (q.trim()) {
         const needle = q.trim().toLowerCase()
         items = items.filter(

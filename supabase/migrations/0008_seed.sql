@@ -9,6 +9,7 @@ insert into public.settings (key, value, description) values
   ('reservation_expiration_hours', '48', 'Default hours before an unclaimed confirmed reservation expires.'),
   ('quotation_expiry_days', '7', 'Days before an open quotation request expires.'),
   ('default_low_stock_threshold', '5', 'Default low-stock threshold applied to new products.'),
+  ('staff_registration_code', 'CITIHARD2026', 'Access code required to register as staff or admin.'),
   ('store_name', 'CitiHardware Iligan - Tibanga', 'Display name of the store.'),
   ('store_address', 'CitiHardware Iligan - Tibanga, Andres Bonifacio Ave, Iligan City, 9200 Lanao del Norte', 'Verified store address.'),
   ('store_phone', '+63 9XX XXX XXXX (placeholder)', 'Store contact number.'),

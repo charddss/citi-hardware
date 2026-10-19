@@ -35,8 +35,8 @@ export function createDemoAuthApi() {
       const profile = db.profiles.find(
         (p) => p.email.toLowerCase() === email.trim().toLowerCase(),
       )
-      if (!profile) throw new Error('No demo account found for this email address.')
-      if (profile.password !== password) throw new Error('Incorrect password. Try Demo1234!')
+      if (!profile) throw new Error('No account found for this email address.')
+      if (profile.password !== password) throw new Error('Incorrect password.')
       if (profile.is_active === false) throw new Error('This account has been deactivated.')
       db.session = { userId: profile.id, at: nowIso() }
       saveDb(db)
@@ -44,10 +44,20 @@ export function createDemoAuthApi() {
       return { user: toUser(profile), profile }
     },
 
-    async signUp({ fullName, email, password, phone }) {
+    async signUp({ fullName, email, password, phone, role = 'customer', accessCode = '' }) {
       const db = loadDb()
       if (db.profiles.some((p) => p.email.toLowerCase() === email.trim().toLowerCase())) {
         throw new Error('An account with this email already exists.')
+      }
+      let assignedRole = ['customer', 'staff', 'admin'].includes(role) ? role : 'customer'
+      if (assignedRole === 'staff' || assignedRole === 'admin') {
+        // Mirrors the database trigger: the access code is verified server-side.
+        const expected = String(db.settings?.staff_registration_code ?? '').trim()
+        if (!expected || String(accessCode ?? '').trim() !== expected) {
+          throw new Error('Invalid access code for staff or admin registration.')
+        }
+      } else {
+        assignedRole = 'customer'
       }
       const profile = {
         id: nextId(db, 'demo-user'),
@@ -55,7 +65,7 @@ export function createDemoAuthApi() {
         password,
         full_name: fullName.trim(),
         phone: phone?.trim() || '',
-        role: 'customer',
+        role: assignedRole,
         is_active: true,
         created_at: nowIso(),
         updated_at: nowIso(),
@@ -88,7 +98,7 @@ export function createDemoAuthApi() {
     async sendPasswordReset(email) {
       const db = loadDb()
       if (!db.profiles.some((p) => p.email.toLowerCase() === email.trim().toLowerCase())) {
-        throw new Error('No demo account found for this email address.')
+        throw new Error('No account found for this email address.')
       }
       /* Demo mode cannot send real emails. */
     },

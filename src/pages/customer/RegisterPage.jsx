@@ -1,14 +1,35 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { UserPlus, MailCheck } from 'lucide-react'
+import { UserPlus, MailCheck, ShieldCheck, ShoppingBag, UserCog } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Input } from '../../components/ui/FormFields.jsx'
 import { registerSchema } from '../../utils/validators.js'
 import { errorMessage } from '../../services/errors.js'
+
+const ROLE_OPTIONS = [
+  {
+    value: 'customer',
+    label: 'Customer',
+    icon: ShoppingBag,
+    description: 'Reserve products and request quotations',
+  },
+  {
+    value: 'staff',
+    label: 'Staff',
+    icon: UserCog,
+    description: 'Manage store operations (needs access code)',
+  },
+  {
+    value: 'admin',
+    label: 'Admin',
+    icon: ShieldCheck,
+    description: 'Full access including settings (needs access code)',
+  },
+]
 
 export default function RegisterPage() {
   const { signUp } = useAuth()
@@ -22,6 +43,7 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -31,8 +53,13 @@ export default function RegisterPage() {
       phone: '',
       password: '',
       confirmPassword: '',
+      role: 'customer',
+      accessCode: '',
     },
   })
+
+  const selectedRole = useWatch({ control, name: 'role' })
+  const needsCode = selectedRole === 'staff' || selectedRole === 'admin'
 
   async function onSubmit(values) {
     setServerError('')
@@ -42,6 +69,8 @@ export default function RegisterPage() {
         email: values.email,
         password: values.password,
         phone: values.phone,
+        role: values.role,
+        accessCode: values.accessCode,
       })
       if (data?.user) {
         toast.success('Account created. Welcome to CitiHardware!')
@@ -121,6 +150,50 @@ export default function RegisterPage() {
             error={errors.phone?.message}
             {...register('phone')}
           />
+
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-ink-700">Account type</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {ROLE_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-center transition-colors ${
+                    selectedRole === option.value
+                      ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-500/30'
+                      : 'border-ink-300 bg-white hover:border-primary-300 hover:bg-ink-50'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    value={option.value}
+                    className="sr-only"
+                    {...register('role')}
+                  />
+                  <option.icon
+                    className={`h-4 w-4 ${selectedRole === option.value ? 'text-primary-700' : 'text-ink-400'}`}
+                  />
+                  <span className="text-xs font-semibold text-ink-900">{option.label}</span>
+                  <span className="hidden text-[10px] leading-tight text-ink-500 sm:block">
+                    {option.description}
+                  </span>
+                </label>
+              ))}
+            </div>
+            {errors.role && <p className="text-xs font-medium text-primary-600">{errors.role.message}</p>}
+          </fieldset>
+
+          {needsCode && (
+            <Input
+              label="Access code"
+              type="password"
+              autoComplete="off"
+              placeholder="Provided by the store administrator"
+              hint="Required to register as staff or admin. Customers do not need a code."
+              error={errors.accessCode?.message}
+              {...register('accessCode')}
+            />
+          )}
+
           <Input
             label="Password"
             type="password"

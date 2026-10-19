@@ -116,19 +116,20 @@ describe('roles and settings (demo)', () => {
   })
 
   it('requires admin to change roles', async () => {
+    const { profile: customer } = await signInAs('customer')
+    await signOut()
+
     await signInAs('staff')
-    await expect(
-      admin.setUserRole('demo-user-customer', 'staff'),
-    ).rejects.toThrow('Only administrators can perform this action.')
+    await expect(admin.setUserRole(customer.id, 'staff')).rejects.toThrow(
+      'Only administrators can perform this action.',
+    )
 
     await signOut()
     await signInAs('admin')
-    const result = await admin.setUserRole('demo-user-customer', 'staff')
+    const result = await admin.setUserRole(customer.id, 'staff')
     expect(result.role).toBe('staff')
 
-    await expect(admin.setUserRole('demo-user-customer', 'superuser')).rejects.toThrow(
-      'Invalid role',
-    )
+    await expect(admin.setUserRole(customer.id, 'superuser')).rejects.toThrow('Invalid role')
   })
 
   it('requires admin to change settings', async () => {
