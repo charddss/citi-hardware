@@ -124,6 +124,22 @@ export function createDemoReservationApi() {
       })
       reservation.subtotal = total
       writeAudit(db, userId, 'reservation_submitted', 'reservation', id, { number: reservation.reservation_number })
+      // Mirror the DB trigger: notify every active admin (except the submitter).
+      db.profiles
+        .filter((p) => p.role === 'admin' && p.is_active !== false && p.id !== userId)
+        .forEach((admin) => {
+          db.notifications.unshift({
+            id: `demo-notif-${Math.random().toString(36).slice(2)}`,
+            user_id: admin.id,
+            type: 'reservation_submitted',
+            title: 'New reservation',
+            body: `${profile.full_name} has made a product reservation (${reservation.reservation_number}).`,
+            entity_type: 'reservation',
+            entity_id: id,
+            read_at: null,
+            created_at: now,
+          })
+        })
       saveDb(db)
       return { id, reservation_number: reservation.reservation_number, status: reservation.status, subtotal: total }
     },

@@ -430,6 +430,53 @@ export function createDemoAdminApi() {
       return { id: userId, is_active: active }
     },
 
+    // ---- Notifications -----------------------------------------------------
+    // Mirrors the RLS shape: every signed-in user reads/updates only their
+    // own rows (customers simply have none; admins get reservation alerts).
+    async listNotifications() {
+      await delay(100)
+      const me = uid()
+      const database = db()
+      if (!me || !database.profiles.find((p) => p.id === me)) {
+        throw new Error('You must be signed in.')
+      }
+      const mine = database.notifications.filter((n) => n.user_id === me)
+      return {
+        items: mine.slice(0, 20),
+        unread: mine.filter((n) => !n.read_at).length,
+      }
+    },
+
+    async markNotificationRead(id) {
+      await delay(50)
+      const database = db()
+      const row = database.notifications.find((n) => n.id === id && n.user_id === uid())
+      if (row && !row.read_at) {
+        row.read_at = nowIso()
+        saveDb(database)
+      }
+      return { ok: true }
+    },
+
+    async markAllNotificationsRead() {
+      await delay(50)
+      const database = db()
+      let changed = false
+      database.notifications.forEach((n) => {
+        if (n.user_id === uid() && !n.read_at) {
+          n.read_at = nowIso()
+          changed = true
+        }
+      })
+      if (changed) saveDb(database)
+      return { ok: true }
+    },
+
+    subscribeToNotifications() {
+      // Demo mode is synchronous local state - the 15s poll picks changes up.
+      return () => {}
+    },
+
     // ---- Audit / stats / uploads ------------------------------------------
     async listAuditLogs(filters = {}) {
       await delay()

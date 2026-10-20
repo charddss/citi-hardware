@@ -23,6 +23,7 @@ function emptyDb() {
     reservations: [],
     reservation_items: [],
     audit_logs: [],
+    notifications: [],
     settings: { ...DEFAULT_SETTINGS },
     session: null,
     _seq: 1,

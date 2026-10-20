@@ -20,6 +20,7 @@ Built with **React 19 + Vite + Tailwind CSS 4** and **Supabase** (PostgreSQL, Ro
 > Roles are **admin** and **customer** only (the staff role was removed in migration 0014).
 - Dashboard: KPIs, reservations by status, stock by category, needs-attention links, recent audit activity
 - Reservation management: confirm / reject (with reason) / mark ready (with instructions) / complete / cancel
+- Notifications: in-app bell with unread badge — every active admin is alerted when a customer submits a reservation (mark read / mark all read; Supabase Realtime + 15s polling)
 - Catalog: create/edit products, image upload, archive/restore, categories overview
 - Inventory: stock in / stock out / adjustments with reasons, full movement history (manual + reservation activity)
 - Customers: search, role management (admin only), suspend/restore
@@ -72,7 +73,7 @@ No Supabase keys configured? The app automatically runs in **demo mode** with se
 Live database checks (Node 18+):
 
 ```bash
-node scripts/e2e-smoke.mjs customer   # customer flows against hosted Supabase (23 checks total)
+node scripts/e2e-smoke.mjs customer   # customer flows against hosted Supabase (25 checks total)
 node scripts/e2e-smoke.mjs admin      # admin reservation lifecycle
 node scripts/storage-smoke.mjs        # storage bucket: admin upload, public read, anon write denied
 ```
@@ -99,6 +100,7 @@ The schema ships as numbered migrations in `supabase/migrations/`:
 | `0012_drop_quotations.sql` | Removes the quotation feature (tables, enum, functions, setting) |
 | `0013_fix_handle_new_user_role.sql` | Fixes signup trigger role cast (text → `user_role`) |
 | `0014_remove_staff_role.sql` | Removes the staff role (roles: admin + customer), promotes staff accounts to admin |
+| `0015_notifications.sql` | In-app admin notifications (table, RLS, reservation fan-out trigger, realtime) |
 
 `supabase/setup.sql` is the single-file equivalent of all migrations (generated).
 
@@ -157,8 +159,8 @@ src/
 
 ## Testing
 
-- **Unit/integration (Vitest + jsdom):** validators, formatters, and the demo backend services (catalog filters, reservation lifecycle incl. allocation release regression, admin guards/roles/settings), plus UI-kit component tests → `npm test`
-- **Live E2E (`scripts/e2e-smoke.mjs`):** 23 checks against the hosted Supabase project covering RLS, RPC guards, allocation lifecycle, audit logs
+- **Unit/integration (Vitest + jsdom):** validators, formatters, and the demo backend services (catalog filters, reservation lifecycle incl. allocation release regression, admin guards/roles/settings, notification fan-out/mark-read), plus UI-kit component tests → `npm test`
+- **Live E2E (`scripts/e2e-smoke.mjs`):** 25 checks against the hosted Supabase project covering RLS, RPC guards, allocation lifecycle, reservation notifications, audit logs
 - **Storage (`scripts/storage-smoke.mjs`):** admin upload/read/delete + anon write rejection
 
 ## Store location (verified)

@@ -240,6 +240,54 @@ export function createSupabaseAdminApi(supabase) {
       return { items, total: count ?? 0, page, pageSize }
     },
 
+    // ---- Notifications -----------------------------------------------------
+    async listNotifications() {
+      const rows = unwrap(
+        await supabase
+          .from('notifications')
+          .select('id, type, title, body, entity_type, entity_id, read_at, created_at')
+          .order('created_at', { ascending: false })
+          .limit(20),
+      )
+      const { count, error } = await supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .is('read_at', null)
+      if (error) throw new Error(friendlyError(error.message))
+      return { items: rows || [], unread: count ?? 0 }
+    },
+
+    async markNotificationRead(id) {
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read_at: new Date().toISOString() })
+        .eq('id', id)
+        .is('read_at', null)
+      if (error) throw new Error(friendlyError(error.message))
+      return { ok: true }
+    },
+
+    async markAllNotificationsRead() {
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read_at: new Date().toISOString() })
+        .is('read_at', null)
+      if (error) throw new Error(friendlyError(error.message))
+      return { ok: true }
+    },
+
+    subscribeToNotifications(onChange) {
+      const channel = supabase
+        .channel('admin-notifications')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, () =>
+          onChange?.(),
+        )
+        .subscribe()
+      return () => {
+        supabase.removeChannel(channel)
+      }
+    },
+
     // ---- Customers ---------------------------------------------------------
     async listCustomers(filters = {}) {
       const { q = '', role = '', page = 1, pageSize = 20 } = filters

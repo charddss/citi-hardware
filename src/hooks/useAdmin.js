@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getAdminApi } from '../services'
 
@@ -156,6 +157,42 @@ export function useSetUserActive() {
 
 export function useAuditLogs(filters) {
   return useAdminQuery(['admin', 'audit', filters], () => api().listAuditLogs(filters))
+}
+
+export function useNotifications() {
+  return useAdminQuery(['admin', 'notifications'], () => api().listNotifications(), {
+    // Poll so demo mode (no realtime) also updates; Supabase Realtime
+    // additionally invalidates the query the moment a row is inserted.
+    refetchInterval: 15000,
+  })
+}
+
+export function useMarkNotificationRead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => api().markNotificationRead(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'notifications'] }),
+  })
+}
+
+export function useMarkAllNotificationsRead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api().markAllNotificationsRead(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'notifications'] }),
+  })
+}
+
+export function useNotificationsSubscription() {
+  const qc = useQueryClient()
+  useEffect(() => {
+    const unsub = api().subscribeToNotifications?.(() =>
+      qc.invalidateQueries({ queryKey: ['admin', 'notifications'] }),
+    )
+    return () => {
+      if (typeof unsub === 'function') unsub()
+    }
+  }, [qc])
 }
 
 export function useUpdateSettings() {

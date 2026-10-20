@@ -139,6 +139,14 @@ async function phaseCustomer() {
   const inventory = await rest('/rest/v1/inventory?select=physical_stock,allocated_stock&limit=5')
   check('inventory table hidden from customers', inventory.ok && inventory.data?.length === 0, `${inventory.data?.length ?? 'err'} rows`)
 
+  // Notification table is RLS-scoped to its owner: customers never see admin alerts.
+  const notifs = await rest('/rest/v1/notifications?select=id,user_id&limit=5')
+  check(
+    'customers see none of the admin notifications (RLS)',
+    notifs.ok && Array.isArray(notifs.data) && notifs.data.every((n) => n.user_id === profile.data[0].id),
+    `${notifs.data?.length ?? 'err'} row(s)`,
+  )
+
   // Store the ids for the admin phase via console (also written to a temp state file)
   const { writeFileSync } = await import('node:fs')
   writeFileSync('.e2e-state.json', JSON.stringify({ reservationId, productId: product.id }, null, 2))
@@ -152,6 +160,18 @@ async function phaseAdmin() {
 
   const profile = await rest('/rest/v1/profiles?select=role&limit=1')
   check('user has been promoted to admin', profile.data?.[0]?.role === 'admin', profile.data?.[0]?.role)
+
+  // The customer-phase reservation (state.reservationId) fired the notify
+  // trigger for every active admin - this account must see it as unread.
+  // (The admin's own reservation below is deliberately self-excluded.)
+  const notifs = await rest(
+    `/rest/v1/notifications?select=id,title,body,entity_id,read_at&entity_id=eq.${state.reservationId}&limit=5`,
+  )
+  check(
+    'admin receives new-reservation notification',
+    notifs.ok && (notifs.data || []).length >= 1 && notifs.data.every((n) => n.read_at === null),
+    `${notifs.data?.length ?? 'err'} unread row(s)`,
+  )
 
   // Fresh reservation so the phase is repeatable (state file may hold an
   // already-completed reservation from a previous run).
