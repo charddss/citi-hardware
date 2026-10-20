@@ -40,7 +40,7 @@ export function AuthProvider({ children }) {
       profile,
       loading,
       role: profile?.role || null,
-      isAdmin: profile?.role === 'admin' || profile?.role === 'staff',
+      isAdmin: profile?.role === 'admin',
       isAuthenticated: Boolean(user),
       api,
       async signIn(email, password) {

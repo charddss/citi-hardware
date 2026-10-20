@@ -11,20 +11,20 @@ describe('admin guards (demo)', () => {
     await signOut()
   })
 
-  it('blocks anonymous users from staff endpoints', async () => {
-    await expect(admin.listInventory()).rejects.toThrow('signed in as staff')
-    await expect(admin.listCustomers()).rejects.toThrow('signed in as staff')
+  it('blocks anonymous users from admin endpoints', async () => {
+    await expect(admin.listInventory()).rejects.toThrow('signed in as an administrator')
+    await expect(admin.listCustomers()).rejects.toThrow('signed in as an administrator')
   })
 
-  it('blocks customers from staff endpoints', async () => {
+  it('blocks customers from admin endpoints', async () => {
     await signInAs('customer')
     await expect(admin.listInventory()).rejects.toThrow(
       'Only administrators can perform this action.',
     )
   })
 
-  it('allows staff to list inventory and customers', async () => {
-    await signInAs('staff')
+  it('allows admins to list inventory and customers', async () => {
+    await signInAs('admin')
     const inventory = await admin.listInventory({ pageSize: 5 })
     expect(inventory.items.length).toBeGreaterThan(0)
     expect(inventory.items[0]).toHaveProperty('stock_status')
@@ -39,7 +39,7 @@ describe('inventory movements (demo)', () => {
   beforeEach(async () => {
     resetDb()
     await signOut()
-    await signInAs('staff')
+    await signInAs('admin')
   })
 
   it('receives stock and records a movement', async () => {
@@ -117,23 +117,21 @@ describe('roles and settings (demo)', () => {
 
   it('requires admin to change roles', async () => {
     const { profile: customer } = await signInAs('customer')
-    await signOut()
-
-    await signInAs('staff')
-    await expect(admin.setUserRole(customer.id, 'staff')).rejects.toThrow(
+    await expect(admin.setUserRole(customer.id, 'admin')).rejects.toThrow(
       'Only administrators can perform this action.',
     )
 
     await signOut()
     await signInAs('admin')
-    const result = await admin.setUserRole(customer.id, 'staff')
-    expect(result.role).toBe('staff')
+    const result = await admin.setUserRole(customer.id, 'admin')
+    expect(result.role).toBe('admin')
 
     await expect(admin.setUserRole(customer.id, 'superuser')).rejects.toThrow('Invalid role')
+    await expect(admin.setUserRole(customer.id, 'staff')).rejects.toThrow('Invalid role')
   })
 
   it('requires admin to change settings', async () => {
-    await signInAs('staff')
+    await signInAs('customer')
     await expect(admin.updateSettings({ store_name: 'Nope' })).rejects.toThrow(
       'Only administrators can change store settings.',
     )
@@ -151,7 +149,7 @@ describe('roles and settings (demo)', () => {
 
   it('can archive and fetch inactive products through the admin API', async () => {
     const product = await pickProduct()
-    await signInAs('staff')
+    await signInAs('admin')
     await admin.setProductActive(product.id, false)
 
     const archived = await admin.getProductAdmin(product.id)

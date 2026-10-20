@@ -137,7 +137,7 @@ export default function CartPage() {
           </dl>
           <p className="mt-3 rounded-lg bg-ink-50 p-2.5 text-xs text-ink-600">
             Reservations are requests only - stock is allocated and prices are confirmed at
-            the store when staff approve your pickup.
+            the store when your pickup is confirmed.
           </p>
 
           <div className="mt-4 space-y-2">

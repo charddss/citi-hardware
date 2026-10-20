@@ -102,8 +102,8 @@ export default function ReserveOrderPage() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-ink-900">Reserve for Pickup</h1>
       <p className="mt-1 text-sm text-ink-600">
-        We hold your items in-store. Stock is reserved only after staff confirms your request -
-        no payment is made online.
+        We hold your items in-store. Stock is reserved only after the store confirms your
+        request - no payment is made online.
       </p>
 
       {problems.length > 0 && (
@@ -188,7 +188,7 @@ export default function ReserveOrderPage() {
               </div>
             )}
             <Textarea
-              label="Notes for our staff (optional)"
+              label="Notes for the store (optional)"
               rows={3}
               placeholder="e.g. Will pick up on Saturday morning; please prepare under the name Juan."
               error={fieldErrors.notes}
@@ -216,7 +216,7 @@ export default function ReserveOrderPage() {
           <p className="mt-2 text-2xl font-bold text-primary-700">{formatPrice(subtotal)}</p>
           <ol className="mt-4 space-y-2 text-xs text-ink-600">
             <li>1. Submit your reservation request.</li>
-            <li>2. Staff confirms and holds your stock (you get a hold window).</li>
+            <li>2. The store confirms and holds your stock (you get a hold window).</li>
             <li>3. Pick up at the Tibanga store - pay in-store.</li>
           </ol>
           <p className="mt-3 rounded-lg bg-ink-50 p-2.5 text-xs text-ink-600">

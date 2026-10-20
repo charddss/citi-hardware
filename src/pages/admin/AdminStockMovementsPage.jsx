@@ -93,7 +93,7 @@ export default function AdminStockMovementsPage() {
           <EmptyState
             icon={History}
             title="No stock movements"
-            description="Stock movements appear when staff receive stock, adjust counts, or customers collect reservations."
+            description="Stock movements appear when stock is received or adjusted, or customers collect reservations."
             action={
               <Link to="/admin/inventory">
                 <Button type="button" variant="outline">

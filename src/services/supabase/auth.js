@@ -72,6 +72,6 @@ function normalizeAuthError(error) {
   if (msg.includes('Email not confirmed'))
     return 'Please confirm your email address before signing in.'
   if (msg.includes('Database error saving new user'))
-    return 'Registration failed. If you selected staff or admin, double-check the access code.'
+    return 'Registration failed. If you selected admin, double-check the access code.'
   return msg
 }

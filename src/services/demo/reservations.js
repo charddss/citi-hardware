@@ -144,8 +144,8 @@ export function createDemoReservationApi() {
       const reservation = db.reservations.find((r) => r.id === id)
       if (!reservation) throw new Error('Reservation not found.')
       const profile = db.profiles.find((p) => p.id === userId)
-      const staff = profile?.role === 'admin' || profile?.role === 'staff'
-      if (reservation.customer_id !== userId && !staff) {
+      const isAdmin = profile?.role === 'admin'
+      if (reservation.customer_id !== userId && !isAdmin) {
         throw new Error('You do not have permission to view this reservation.')
       }
       return reservationView(db, reservation, true)
@@ -158,8 +158,8 @@ export function createDemoReservationApi() {
       const reservation = db.reservations.find((r) => r.id === id)
       if (!reservation) throw new Error('Reservation not found.')
       const profile = db.profiles.find((p) => p.id === userId)
-      const staff = profile?.role === 'admin' || profile?.role === 'staff'
-      if (reservation.customer_id !== userId && !staff) {
+      const isAdmin = profile?.role === 'admin'
+      if (reservation.customer_id !== userId && !isAdmin) {
         throw new Error('You can only cancel your own reservations.')
       }
       if (!['pending', 'confirmed', 'ready_for_pickup'].includes(reservation.status)) {
@@ -176,7 +176,7 @@ export function createDemoReservationApi() {
       writeAudit(db, userId, 'reservation_cancelled', 'reservation', id, {
         number: reservation.reservation_number,
         released_allocation: hadAllocation,
-        by: reservation.customer_id === userId ? 'customer' : 'staff',
+        by: reservation.customer_id === userId ? 'customer' : 'admin',
       })
       saveDb(db)
       return { id, status: reservation.status }

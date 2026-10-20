@@ -1,6 +1,6 @@
 # CitiHardware Store & Stock Availability System with Online Product Reservation
 
-A full-stack web system for **CitiHardware Iligan – Tibanga**: a live product catalog with stock availability, online **product reservations** (pick up in store), plus a staff/admin dashboard for managing inventory, reservations, customers, and store settings.
+A full-stack web system for **CitiHardware Iligan – Tibanga**: a live product catalog with stock availability, online **product reservations** (pick up in store), plus an admin dashboard for managing inventory, reservations, customers, and store settings.
 
 Built with **React 19 + Vite + Tailwind CSS 4** and **Supabase** (PostgreSQL, Row Level Security, RPCs, Auth, Storage).
 
@@ -15,21 +15,23 @@ Built with **React 19 + Vite + Tailwind CSS 4** and **Supabase** (PostgreSQL, Ro
 - Cancel own pending/confirmed reservations (allocation is released automatically)
 - Order history, profile management, forgot-password, store location page
 
-### Staff (`staff` role) / Admin (`admin` role)
+### Admin (`admin` role)
+
+> Roles are **admin** and **customer** only (the staff role was removed in migration 0014).
 - Dashboard: KPIs, reservations by status, stock by category, needs-attention links, recent audit activity
 - Reservation management: confirm / reject (with reason) / mark ready (with instructions) / complete / cancel
 - Catalog: create/edit products, image upload, archive/restore, categories overview
 - Inventory: stock in / stock out / adjustments with reasons, full movement history (manual + reservation activity)
 - Customers: search, role management (admin only), suspend/restore
 - Reports: reservation pipeline, top products, stock health, value signals
-- Audit logs: every staff action recorded with actor and details
-- Settings (admin only): store info, map coordinates, reservation expiry, low-stock default, staff registration code, homepage promotions (JSON)
+- Audit logs: every admin action recorded with actor and details
+- Settings: store info, map coordinates, reservation expiry, low-stock default, admin registration code, homepage promotions (JSON)
 
 ### Security model
-- **Postgres RLS** on every table; customers only see their own records; staff read/operate; admin-only writes guarded by `is_admin_role()`
+- **Postgres RLS** on every table; customers only see their own records; admins read/operate; admin-only writes guarded by `is_admin_role()`
 - Sensitive RPCs (`set_user_role`, `set_user_active`, `update_settings`, `adjust_stock`, …) are `security definer` with role checks + audit logging
 - Role changes are protected by the `trg_protect_profile` trigger (no self-demotion to `customer`, at least one admin remains)
-- Product images: public-read bucket `product-images`, staff-only writes (Storage policies)
+- Product images: public-read bucket `product-images`, admin-only writes (Storage policies)
 
 ---
 
@@ -41,7 +43,7 @@ cp .env.example .env    # fill in your Supabase values (see below)
 npm run dev             # http://localhost:5173
 ```
 
-No Supabase keys configured? The app automatically runs in **demo mode** with seeded in-browser data — fully functional for evaluation. Accounts are not pre-seeded: register a customer account freely, or use the staff/admin access code (`staff_registration_code` setting) to register with elevated roles.
+No Supabase keys configured? The app automatically runs in **demo mode** with seeded in-browser data — fully functional for evaluation. Accounts are not pre-seeded: register a customer account freely, or use the access code (`staff_registration_code` setting) to register as admin.
 
 ### Environment variables (`.env`)
 
@@ -71,8 +73,8 @@ Live database checks (Node 18+):
 
 ```bash
 node scripts/e2e-smoke.mjs customer   # customer flows against hosted Supabase (23 checks total)
-node scripts/e2e-smoke.mjs admin      # staff reservation lifecycle
-node scripts/storage-smoke.mjs        # storage bucket: staff upload, public read, anon write denied
+node scripts/e2e-smoke.mjs admin      # admin reservation lifecycle
+node scripts/storage-smoke.mjs        # storage bucket: admin upload, public read, anon write denied
 ```
 
 ---
@@ -96,6 +98,7 @@ The schema ships as numbered migrations in `supabase/migrations/`:
 | `0011_register_role_access_code.sql` | Optional role selection at signup guarded by `staff_registration_code` |
 | `0012_drop_quotations.sql` | Removes the quotation feature (tables, enum, functions, setting) |
 | `0013_fix_handle_new_user_role.sql` | Fixes signup trigger role cast (text → `user_role`) |
+| `0014_remove_staff_role.sql` | Removes the staff role (roles: admin + customer), promotes staff accounts to admin |
 
 `supabase/setup.sql` is the single-file equivalent of all migrations (generated).
 
@@ -110,8 +113,8 @@ Paste `supabase/setup.sql` into the Dashboard SQL Editor and run it.
 
 ### Post-setup checklist
 1. **Authentication → Sign In / Providers → Email**: disable *Confirm email* if you want instant signups (or use magic links).
-2. Storage bucket `product-images` is created by migration 0007 (public read, staff write).
-3. Create staff/admin users, then promote them:
+2. Storage bucket `product-images` is created by migration 0007 (public read, admin write).
+3. Create extra admin users, then promote them:
    ```sql
    update public.profiles set role = 'admin' where email = 'you@example.com';
    ```
@@ -130,7 +133,7 @@ src/
 ├── lib/            # Supabase client, config flags
 ├── pages/
 │   ├── customer/   # Storefront pages
-│   └── admin/      # Staff/admin pages
+│   └── admin/      # Admin pages
 ├── routes/         # Route table with RequireAuth / RequireRole guards
 ├── services/
 │   ├── demo/       # In-browser backend (localStorage) - same API surface
@@ -156,7 +159,7 @@ src/
 
 - **Unit/integration (Vitest + jsdom):** validators, formatters, and the demo backend services (catalog filters, reservation lifecycle incl. allocation release regression, admin guards/roles/settings), plus UI-kit component tests → `npm test`
 - **Live E2E (`scripts/e2e-smoke.mjs`):** 23 checks against the hosted Supabase project covering RLS, RPC guards, allocation lifecycle, audit logs
-- **Storage (`scripts/storage-smoke.mjs`):** staff upload/read/delete + anon write rejection
+- **Storage (`scripts/storage-smoke.mjs`):** admin upload/read/delete + anon write rejection
 
 ## Store location (verified)
 - **Address:** CitiHardware Iligan - Tibanga, Andres Bonifacio Ave, Iligan City, 9200 Lanao del Norte

@@ -20,13 +20,13 @@ import { formatDateTime, formatPrice, relativeExpiry } from '../../utils/format.
 import { errorMessage } from '../../services/errors.js'
 
 const GUIDANCE = {
-  pending: 'Your reservation request is waiting for staff confirmation. Stock is not held yet.',
+  pending: 'Your reservation request is waiting for confirmation. Stock is not held yet.',
   confirmed: 'Your stock is being held. Pick up before the hold expires to complete your order.',
   ready_for_pickup: 'Everything is prepared - visit the store counter to collect your items.',
   completed: 'You have collected your items. Thank you for shopping at CitiHardware!',
   cancelled: 'This reservation was cancelled and any held stock was released.',
   expired: 'The hold expired before pickup, so the stock was released for other customers.',
-  rejected: 'This reservation was declined. See the staff notes below for details.',
+  rejected: 'This reservation was declined. See the notes below for details.',
 }
 
 function stepsFor(status) {

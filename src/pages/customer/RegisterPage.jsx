@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { UserPlus, MailCheck, ShieldCheck, ShoppingBag, UserCog } from 'lucide-react'
+import { UserPlus, MailCheck, ShieldCheck, ShoppingBag } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -16,12 +16,6 @@ const ROLE_OPTIONS = [
     label: 'Customer',
     icon: ShoppingBag,
     description: 'Reserve available products online for pickup',
-  },
-  {
-    value: 'staff',
-    label: 'Staff',
-    icon: UserCog,
-    description: 'Manage store operations (needs access code)',
   },
   {
     value: 'admin',
@@ -59,7 +53,7 @@ export default function RegisterPage() {
   })
 
   const selectedRole = useWatch({ control, name: 'role' })
-  const needsCode = selectedRole === 'staff' || selectedRole === 'admin'
+  const needsCode = selectedRole === 'admin'
 
   async function onSubmit(values) {
     setServerError('')
@@ -188,7 +182,7 @@ export default function RegisterPage() {
               type="password"
               autoComplete="off"
               placeholder="Provided by the store administrator"
-              hint="Required to register as staff or admin. Customers do not need a code."
+              hint="Required to register as admin. Customers do not need a code."
               error={errors.accessCode?.message}
               {...register('accessCode')}
             />

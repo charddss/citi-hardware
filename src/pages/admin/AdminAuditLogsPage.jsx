@@ -91,7 +91,7 @@ export default function AdminAuditLogsPage() {
           <EmptyState
             icon={FileClock}
             title="No audit entries"
-            description="Staff actions such as reservation confirmations and stock moves are recorded here."
+            description="Admin actions such as reservation confirmations and stock moves are recorded here."
           />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-ink-200 bg-white">

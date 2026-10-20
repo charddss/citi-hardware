@@ -55,22 +55,21 @@ describe('registerSchema', () => {
     expect(result.data.accessCode).toBe('')
   })
 
-  it('requires an access code for staff and admin roles', () => {
-    const staff = registerSchema.safeParse({ ...valid, role: 'staff' })
-    expect(staff.success).toBe(false)
-    expect(firstError(staff.error)).toMatch(/access code/i)
-
+  it('requires an access code for the admin role', () => {
     const admin = registerSchema.safeParse({ ...valid, role: 'admin' })
     expect(admin.success).toBe(false)
+    expect(firstError(admin.error)).toMatch(/access code/i)
   })
 
-  it('accepts staff and admin roles with an access code', () => {
-    expect(
-      registerSchema.safeParse({ ...valid, role: 'staff', accessCode: 'CITIHARD2026' }).success,
-    ).toBe(true)
+  it('accepts an admin role with an access code', () => {
     expect(
       registerSchema.safeParse({ ...valid, role: 'admin', accessCode: 'CITIHARD2026' }).success,
     ).toBe(true)
+  })
+
+  it('rejects the removed staff role', () => {
+    const result = registerSchema.safeParse({ ...valid, role: 'staff', accessCode: 'CITIHARD2026' })
+    expect(result.success).toBe(false)
   })
 
   it('rejects unknown roles', () => {

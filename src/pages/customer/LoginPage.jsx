@@ -11,7 +11,7 @@ import { loginSchema } from '../../utils/validators.js'
 import { errorMessage } from '../../services/errors.js'
 
 function homeFor(profile, fallback) {
-  if (profile?.role === 'admin' || profile?.role === 'staff') return '/admin'
+  if (profile?.role === 'admin') return '/admin'
   return fallback || '/'
 }
 

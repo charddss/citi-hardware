@@ -1,4 +1,4 @@
-// Storage smoke test: verifies the product-images bucket (public read, staff write).
+// Storage smoke test: verifies the product-images bucket (public read, admin write).
 // Usage: node scripts/storage-smoke.mjs
 // Env overrides: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, E2E_EMAIL, E2E_PASSWORD
 
@@ -29,7 +29,7 @@ async function main() {
     body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
   })
   const session = await signin.json().catch(() => null)
-  check('staff sign-in', signin.ok && Boolean(session?.access_token), `status ${signin.status}`)
+  check('admin sign-in', signin.ok && Boolean(session?.access_token), `status ${signin.status}`)
   if (!signin.ok) {
     console.log(JSON.stringify(session))
     process.exit(1)
@@ -45,7 +45,7 @@ async function main() {
     body,
   })
   const uploadData = await upload.json().catch(() => null)
-  check('staff upload to product-images', upload.ok, `status ${upload.status}`)
+  check('admin upload to product-images', upload.ok, `status ${upload.status}`)
 
   const pubRes = await fetch(
     `${BASE}/storage/v1/object/public/product-images/${path}`,
@@ -57,9 +57,9 @@ async function main() {
     method: 'DELETE',
     headers: auth,
   })
-  check('staff delete of uploaded object', del.ok, `status ${del.status}`)
+  check('admin delete of uploaded object', del.ok, `status ${del.status}`)
 
-  // Anon upload must be rejected (RLS requires staff).
+  // Anon upload must be rejected (RLS requires an admin).
   const anonUpload = await fetch(`${BASE}/storage/v1/object/product-images/anon-probe.txt`, {
     method: 'POST',
     headers: { apikey: ANON, 'Content-Type': 'text/plain', Authorization: `Bearer ${ANON}` },

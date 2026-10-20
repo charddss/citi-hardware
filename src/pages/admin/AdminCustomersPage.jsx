@@ -15,11 +15,10 @@ import { errorMessage } from '../../services/errors.js'
 const ROLES = [
   { value: '', label: 'All roles' },
   { value: 'customer', label: 'Customer' },
-  { value: 'staff', label: 'Staff' },
   { value: 'admin', label: 'Admin' },
 ]
 
-const ROLE_TONES = { customer: 'neutral', staff: 'info', admin: 'danger' }
+const ROLE_TONES = { customer: 'neutral', admin: 'danger' }
 
 export default function AdminCustomersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -52,7 +51,7 @@ export default function AdminCustomersPage() {
       profile,
       nextRole,
       title: 'Change access role?',
-      message: `${profile.full_name || profile.email} will become a "${nextRole}". Staff can manage the store; admins can also change settings and roles.`,
+      message: `${profile.full_name || profile.email} will become a "${nextRole}". Admins can manage the store, settings, and roles.`,
     })
   }
 
@@ -156,7 +155,7 @@ export default function AdminCustomersPage() {
           <EmptyState
             icon={Users}
             title="No accounts found"
-            description="Registered customers and staff accounts will appear here."
+            description="Customer and admin accounts will appear here."
           />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-ink-200 bg-white">
@@ -214,7 +213,6 @@ export default function AdminCustomersPage() {
                             className="rounded-lg border border-ink-300 bg-white px-2 py-1.5 text-xs font-medium capitalize text-ink-700 focus:border-primary-500 focus:outline-none"
                           >
                             <option value="customer">customer</option>
-                            <option value="staff">staff</option>
                             <option value="admin">admin</option>
                           </select>
                         )}

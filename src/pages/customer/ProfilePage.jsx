@@ -14,7 +14,6 @@ import { formatDate } from '../../utils/format.js'
 
 const ROLE_LABELS = {
   admin: 'Administrator',
-  staff: 'Staff',
   customer: 'Customer',
 }
 

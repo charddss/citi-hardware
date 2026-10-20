@@ -114,9 +114,9 @@ export function createDemoCatalogApi() {
       keys.forEach((key) => {
         result[key] = getSetting(db, key, '')
       })
-      // Mirror the settings RLS policy: the access code is staff-only.
+      // Mirror the settings RLS policy: the access code is admin-only.
       const sessionProfile = db.profiles.find((p) => p.id === db.session?.userId)
-      if (sessionProfile && ['admin', 'staff'].includes(sessionProfile.role)) {
+      if (sessionProfile && sessionProfile.role === 'admin') {
         result.staff_registration_code = getSetting(db, 'staff_registration_code', '')
       } else {
         result.staff_registration_code = ''

@@ -49,12 +49,12 @@ export function createDemoAuthApi() {
       if (db.profiles.some((p) => p.email.toLowerCase() === email.trim().toLowerCase())) {
         throw new Error('An account with this email already exists.')
       }
-      let assignedRole = ['customer', 'staff', 'admin'].includes(role) ? role : 'customer'
-      if (assignedRole === 'staff' || assignedRole === 'admin') {
+      let assignedRole = ['customer', 'admin'].includes(role) ? role : 'customer'
+      if (assignedRole === 'admin') {
         // Mirrors the database trigger: the access code is verified server-side.
         const expected = String(db.settings?.staff_registration_code ?? '').trim()
         if (!expected || String(accessCode ?? '').trim() !== expected) {
-          throw new Error('Invalid access code for staff or admin registration.')
+          throw new Error('Invalid access code for admin registration.')
         }
       } else {
         assignedRole = 'customer'

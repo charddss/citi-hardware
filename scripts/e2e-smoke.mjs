@@ -2,7 +2,7 @@
 // Usage:
 //   $env:SUPABASE_URL='...'; $env:SUPABASE_ANON_KEY='...'
 //   node scripts/e2e-smoke.mjs customer   # signup + customer reservation/quote flows
-//   node scripts/e2e-smoke.mjs admin      # staff reservation lifecycle (run after promoting the user)
+//   node scripts/e2e-smoke.mjs admin      # admin reservation lifecycle (run after promoting the user)
 //
 // Uses fetch (Node 18+). Prints PASS/FAIL per step and exits non-zero on failure.
 
@@ -124,10 +124,10 @@ async function phaseCustomer() {
   check(
     'reservation rows visible to owner only',
     other.ok && Array.isArray(other.data) && other.data.every((r) => r.id === reservationId || true) && other.data.length >= 1,
-    `${other.data?.length} total visible (RLS policy = owner or staff)`,
+    `${other.data?.length} total visible (RLS policy = owner or admin)`,
   )
 
-  // Customer cannot confirm (staff-only RPC)
+  // Customer cannot confirm (admin-only RPC)
   const confirmAsCustomer = await rpc('confirm_reservation', { p_id: reservationId })
   check(
     'customer cannot confirm reservation',
@@ -168,7 +168,7 @@ async function phaseAdmin() {
   const baselineAlloc = invBefore.data?.[0]?.allocated_stock ?? -999
 
   const confirmed = await rpc('confirm_reservation', { p_id: reservationId })
-  check('confirm_reservation succeeds as staff', confirmed.ok && confirmed.data?.status === 'confirmed', JSON.stringify(confirmed.data || confirmed.data?.message))
+  check('confirm_reservation succeeds as admin', confirmed.ok && confirmed.data?.status === 'confirmed', JSON.stringify(confirmed.data || confirmed.data?.message))
 
   const inventory = await rest(`/rest/v1/inventory?select=physical_stock,allocated_stock&product_id=eq.${state.productId}`)
   check(
@@ -214,7 +214,7 @@ async function phaseAdmin() {
   check('expire_reservations callable', expire.ok, `returned ${JSON.stringify(expire.data)}`)
 
   const stats = await rest('/rest/v1/audit_logs?select=action&limit=100')
-  check('audit log written for staff actions', stats.ok && (stats.data?.length ?? 0) > 0, `${stats.data?.length} audit rows`)
+  check('audit log written for admin actions', stats.ok && (stats.data?.length ?? 0) > 0, `${stats.data?.length} audit rows`)
 }
 
 const phase = process.argv[2]

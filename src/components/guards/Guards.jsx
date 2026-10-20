@@ -10,7 +10,7 @@ export function RequireAuth({ children }) {
   return children
 }
 
-export function RequireRole({ children, roles = ['admin', 'staff'] }) {
+export function RequireRole({ children, roles = ['admin'] }) {
   const { user, profile, loading, isAdmin } = useAuth()
   const location = useLocation()
   if (loading) return <PageLoading label="Checking your session..." />

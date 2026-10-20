@@ -195,7 +195,7 @@ export default function AdminReservationDetailsPage() {
         openAction({
           title: 'Cancel this reservation?',
           message:
-            'Any held stock is released. Add a reason for the audit trail (visible to staff, optionally to the customer).',
+            'Any held stock is released. Add a reason for the audit trail (visible to administrators, optionally to the customer).',
           fieldLabel: 'Reason (optional)',
           placeholder: 'e.g. Customer requested cancellation.',
           successMessage: 'Reservation cancelled and stock released.',

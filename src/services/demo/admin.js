@@ -2,17 +2,17 @@ import { loadDb, saveDb, getSettingInt, nextId, nowIso, demoSessionUserId } from
 import { availabilityOf, withAvailability, delay, writeAudit, writeMovement } from './helpers.js'
 import { createDemoReservationApi } from './reservations.js'
 
-function staffProfile(db, userId) {
+function requireAdmin(db, userId) {
   const profile = db.profiles.find((p) => p.id === userId)
-  if (!profile || profile.is_active === false) throw new Error('You must be signed in as staff.')
-  if (!['admin', 'staff'].includes(profile.role)) {
+  if (!profile || profile.is_active === false) throw new Error('You must be signed in as an administrator.')
+  if (profile.role !== 'admin') {
     throw new Error('Only administrators can perform this action.')
   }
   return profile
 }
 
 function adminProfile(db, userId) {
-  const profile = staffProfile(db, userId)
+  const profile = requireAdmin(db, userId)
   if (profile.role !== 'admin') {
     throw new Error('Only administrators can perform this action.')
   }
@@ -26,7 +26,7 @@ export function createDemoAdminApi() {
     // ---- Reservations ------------------------------------------------------
     async listReservations(filters = {}) {
       await this.expireAll()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const { status = '', q = '', page = 1, pageSize = 20 } = filters
       let items = [...db().reservations]
       if (status) items = items.filter((x) => x.status === status)
@@ -47,7 +47,7 @@ export function createDemoAdminApi() {
     async adminGetReservation(id) {
       await this.expireAll()
       const database = db()
-      staffProfile(database, uid())
+      requireAdmin(database, uid())
       const reservation = database.reservations.find((r) => r.id === id)
       if (!reservation) throw new Error('Reservation not found.')
       return {
@@ -94,7 +94,7 @@ export function createDemoAdminApi() {
     async confirmReservation(id) {
       await delay(300)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const reservation = database.reservations.find((r) => r.id === id)
       if (!reservation) throw new Error('Reservation not found.')
       if (reservation.status !== 'pending') {
@@ -133,7 +133,7 @@ export function createDemoAdminApi() {
     async rejectReservation(id, reason = '') {
       await delay(250)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const reservation = database.reservations.find((r) => r.id === id)
       if (!reservation || reservation.status !== 'pending') {
         throw new Error('Only pending reservations can be rejected.')
@@ -149,7 +149,7 @@ export function createDemoAdminApi() {
     async markReadyForPickup(id, instructions = '') {
       await delay(250)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const reservation = database.reservations.find((r) => r.id === id)
       if (!reservation || reservation.status !== 'confirmed') {
         throw new Error('Only confirmed reservations can be marked ready for pickup.')
@@ -166,7 +166,7 @@ export function createDemoAdminApi() {
     async completeReservation(id) {
       await delay(300)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const reservation = database.reservations.find((r) => r.id === id)
       if (!reservation || !['confirmed', 'ready_for_pickup'].includes(reservation.status)) {
         throw new Error('Only confirmed or ready-for-pickup reservations can be completed.')
@@ -203,7 +203,7 @@ export function createDemoAdminApi() {
     // ---- Products ----------------------------------------------------------
     async listProductsAdmin(filters = {}) {
       await delay()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const { q = '', category = '', active = '', page = 1, pageSize = 20 } = filters
       let items = db().products.map((p) => withAvailability(db(), p))
       if (q.trim()) {
@@ -221,7 +221,7 @@ export function createDemoAdminApi() {
 
     async getProductAdmin(id) {
       await delay()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const product = db().products.find((p) => p.id === id)
       if (!product) throw new Error('Product not found.')
       return withAvailability(db(), product)
@@ -230,7 +230,7 @@ export function createDemoAdminApi() {
     async createProduct(data) {
       await delay(300)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const name = String(data.name || '').trim()
       if (name.length < 2) throw new Error('Product name is required.')
       const price = Number(data.price)
@@ -268,7 +268,7 @@ export function createDemoAdminApi() {
     async updateProduct(id, data) {
       await delay(250)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const product = database.products.find((p) => p.id === id)
       if (!product) throw new Error('Product not found.')
       const name = String(data.name || '').trim()
@@ -296,7 +296,7 @@ export function createDemoAdminApi() {
     async setProductActive(id, active) {
       await delay(150)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const product = database.products.find((p) => p.id === id)
       if (!product) throw new Error('Product not found.')
       product.is_active = Boolean(active)
@@ -308,7 +308,7 @@ export function createDemoAdminApi() {
     // ---- Inventory ---------------------------------------------------------
     async listInventory(filters = {}) {
       await delay()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const { q = '', page = 1, pageSize = 20, availability = '' } = filters
       let items = db().products
         .filter((p) => p.is_active)
@@ -329,7 +329,7 @@ export function createDemoAdminApi() {
     async stockMove({ product_id, type, quantity, notes }) {
       await delay(250)
       const database = db()
-      const profile = staffProfile(database, uid())
+      const profile = requireAdmin(database, uid())
       const inv = database.inventory.find((i) => i.product_id === product_id)
       if (!inv) throw new Error('Inventory record not found for this product.')
       const qty = Number(quantity)
@@ -367,7 +367,7 @@ export function createDemoAdminApi() {
 
     async listMovements(filters = {}) {
       await delay()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const { product_id = '', type = '', page = 1, pageSize = 20 } = filters
       let items = [...db().stock_movements]
       if (product_id) items = items.filter((m) => m.product_id === product_id)
@@ -386,7 +386,7 @@ export function createDemoAdminApi() {
     // ---- Customers ---------------------------------------------------------
     async listCustomers(filters = {}) {
       await delay()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const { q = '', role = '', page = 1, pageSize = 20 } = filters
       let items = [...db().profiles]
       if (q.trim()) {
@@ -408,7 +408,7 @@ export function createDemoAdminApi() {
       adminProfile(database, uid())
       const profile = database.profiles.find((p) => p.id === userId)
       if (!profile) throw new Error('User not found.')
-      if (!['customer', 'staff', 'admin'].includes(role)) throw new Error(`Invalid role: ${role}`)
+      if (!['customer', 'admin'].includes(role)) throw new Error(`Invalid role: ${role}`)
       profile.role = role
       profile.updated_at = nowIso()
       writeAudit(database, uid(), 'user_role_changed', 'profile', userId, { role })
@@ -433,7 +433,7 @@ export function createDemoAdminApi() {
     // ---- Audit / stats / uploads ------------------------------------------
     async listAuditLogs(filters = {}) {
       await delay()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const { q = '', page = 1, pageSize = 25 } = filters
       let items = [...db().audit_logs]
       if (q.trim()) {
@@ -453,7 +453,7 @@ export function createDemoAdminApi() {
 
     async getDashboardStats() {
       await delay()
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       const database = db()
       await this.expireAll()
       const products = database.products.filter((p) => p.is_active)
@@ -488,7 +488,7 @@ export function createDemoAdminApi() {
 
     async uploadProductImage(file) {
       await delay(400)
-      staffProfile(db(), uid())
+      requireAdmin(db(), uid())
       if (!file) throw new Error('No file selected.')
       if (!file.type.startsWith('image/')) throw new Error('Only image files can be uploaded.')
       if (file.size > 5 * 1024 * 1024) throw new Error('Image must be smaller than 5MB.')

@@ -69,7 +69,7 @@ describe('reservation flow (demo)', () => {
   })
 
   it('allocates stock on confirm and prevents over-allocation', async () => {
-    await signInAs('staff')
+    await signInAs('admin')
     const product = await pickProduct()
     const before = inventoryOf(product.id)
 
@@ -81,7 +81,7 @@ describe('reservation flow (demo)', () => {
       items: [{ product_id: product.id, quantity: 3 }],
     })
 
-    await signInAs('staff')
+    await signInAs('admin')
     const confirmed = await admin.confirmReservation(first.id)
     expect(confirmed.status).toBe('confirmed')
     expect(confirmed.expires_at).toBeTruthy()
@@ -104,7 +104,7 @@ describe('reservation flow (demo)', () => {
     }
   })
 
-  it('runs the full staff lifecycle through completion', async () => {
+  it('runs the full admin lifecycle through completion', async () => {
     const product = await pickProduct()
     const before = inventoryOf(product.id)
 
@@ -113,7 +113,7 @@ describe('reservation flow (demo)', () => {
       items: [{ product_id: product.id, quantity: 2 }],
     })
 
-    await signInAs('staff')
+    await signInAs('admin')
     await admin.confirmReservation(created.id)
     const ready = await admin.markReadyForPickup(created.id, 'Counter 1')
     expect(ready.status).toBe('ready_for_pickup')
@@ -141,7 +141,7 @@ describe('reservation flow (demo)', () => {
     const created = await reservations.submitReservation({
       items: [{ product_id: product.id, quantity: 5 }],
     })
-    await signInAs('staff')
+    await signInAs('admin')
     await admin.confirmReservation(created.id)
     expect(inventoryOf(product.id).allocated_stock).toBe(5)
 
@@ -180,7 +180,7 @@ describe('reservation flow (demo)', () => {
     ).toBe(false)
   })
 
-  it('blocks customers from staff-only reservation actions', async () => {
+  it('blocks customers from admin-only reservation actions', async () => {
     await signInAs('customer')
     const product = await pickProduct()
     const created = await reservations.submitReservation({
@@ -194,14 +194,14 @@ describe('reservation flow (demo)', () => {
     )
   })
 
-  it('enforces status transitions on staff actions', async () => {
+  it('enforces status transitions on admin actions', async () => {
     const product = await pickProduct()
     await signInAs('customer')
     const created = await reservations.submitReservation({
       items: [{ product_id: product.id, quantity: 1 }],
     })
 
-    await signInAs('staff')
+    await signInAs('admin')
     // Cannot mark ready before confirmation.
     await expect(admin.markReadyForPickup(created.id)).rejects.toThrow(
       'Only confirmed reservations',
@@ -218,7 +218,7 @@ describe('reservation flow (demo)', () => {
     const created = await reservations.submitReservation({
       items: [{ product_id: product.id, quantity: 4 }],
     })
-    await signInAs('staff')
+    await signInAs('admin')
     await admin.confirmReservation(created.id)
     expect(inventoryOf(product.id).allocated_stock).toBe(4)
 
@@ -244,7 +244,7 @@ describe('reservation flow (demo)', () => {
       items: [{ product_id: product.id, quantity: 1 }],
     })
     await signOut()
-    await signInAs('staff')
+    await signInAs('admin')
     const view = await reservations.getReservation(created.id)
     expect(view.id).toBe(created.id)
     await signOut()

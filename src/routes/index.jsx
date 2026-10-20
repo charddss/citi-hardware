@@ -53,7 +53,7 @@ export default function AppRoutes() {
       <Route
         path="/admin"
         element={
-          <RequireRole roles={['admin', 'staff']}>
+          <RequireRole roles={['admin']}>
             <AdminLayout />
           </RequireRole>
         }

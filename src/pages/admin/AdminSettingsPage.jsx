@@ -15,7 +15,7 @@ const FIELD_HINTS = {
   reservation_expiration_hours: 'Hours before an unconfirmed reservation auto-expires.',
   default_low_stock_threshold: 'Fallback threshold for newly created products.',
   staff_registration_code:
-    'Code customers must enter to register as staff or admin. Hide this from customers.',
+    'Code customers must enter to register as admin. Hide this from customers.',
 }
 
 function SettingsForm({ initial, canEdit }) {
@@ -156,7 +156,7 @@ function SettingsForm({ initial, canEdit }) {
           </div>
           <div className="mt-4">
             <Input
-              label="Staff/admin registration code"
+              label="Admin registration code"
               value={values.staff_registration_code || ''}
               hint={FIELD_HINTS.staff_registration_code}
               disabled={!canEdit || busy}
@@ -237,7 +237,7 @@ export default function AdminSettingsPage() {
         </div>
         {!canEdit && (
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-600/20 ring-inset">
-            Read-only (staff)
+            Read-only
           </span>
         )}
       </div>
