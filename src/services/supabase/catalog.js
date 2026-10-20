@@ -142,7 +142,6 @@ export function createSupabaseCatalogApi(supabase) {
       const map = Object.fromEntries(rows.map((r) => [r.key, r.value]))
       return {
         reservation_expiration_hours: map.reservation_expiration_hours || '48',
-        quotation_expiry_days: map.quotation_expiry_days || '7',
         default_low_stock_threshold: map.default_low_stock_threshold || '5',
         staff_registration_code: map.staff_registration_code || '',
         store_name: map.store_name || '',

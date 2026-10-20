@@ -42,12 +42,6 @@ function mapItems(rows) {
   }))
 }
 
-function mapAdminQuotation(row) {
-  if (!row) return null
-  const { quotation_items, ...rest } = row
-  return { ...rest, items: mapItems(quotation_items) }
-}
-
 function mapAdminReservation(row) {
   if (!row) return null
   const { reservation_items, ...rest } = row
@@ -56,53 +50,6 @@ function mapAdminReservation(row) {
 
 export function createSupabaseAdminApi(supabase) {
   return {
-    // ---- Quotations --------------------------------------------------------
-    async listQuotations(filters = {}) {
-      const { status = '', q = '', page = 1, pageSize = 20 } = filters
-      let query = supabase.from('quotations').select('*', { count: 'exact' })
-      if (status) query = query.eq('status', status)
-      if (q.trim()) {
-        const needle = q.trim().replace(/[%_,()]/g, ' ')
-        query = query.or(
-          `quotation_number.ilike.%${needle}%,customer_name.ilike.%${needle}%,customer_email.ilike.%${needle}%`,
-        )
-      }
-      const start = (page - 1) * pageSize
-      const { data, error, count } = await query
-        .order('created_at', { ascending: false })
-        .range(start, start + pageSize - 1)
-      if (error) throw new Error(friendlyError(error.message))
-      return { items: data || [], total: count ?? 0, page, pageSize }
-    },
-
-    async adminGetQuotation(id) {
-      const data = unwrap(
-        await supabase
-          .from('quotations')
-          .select('*, quotation_items (*, products ( id, unit, name, image_url ))')
-          .eq('id', id)
-          .maybeSingle(),
-      )
-      if (!data) throw new Error('Quotation not found.')
-      return mapAdminQuotation(data)
-    },
-
-    async adminUpdateQuotation({ id, status, items, notes }) {
-      const payload = items
-        ? items.map((i) => ({
-            product_id: i.product_id,
-            quantity: Number(i.quantity),
-            quoted_unit_price: Number(i.quoted_unit_price),
-          }))
-        : null
-      return rpc(supabase, 'update_quotation', {
-        p_id: id,
-        p_status: status ?? null,
-        p_items: payload,
-        p_admin_notes: notes ?? null,
-      })
-    },
-
     // ---- Reservations ------------------------------------------------------
     async listReservations(filters = {}) {
       await rpc(supabase, 'expire_reservations', {}).catch(() => 0)
@@ -343,17 +290,15 @@ export function createSupabaseAdminApi(supabase) {
 
     async getDashboardStats() {
       await rpc(supabase, 'expire_reservations', {}).catch(() => 0)
-      const [productsRes, categoriesRes, inventoryRes, availabilityRes, quotationsRes, reservationsRes] =
+      const [productsRes, categoriesRes, inventoryRes, availabilityRes, reservationsRes] =
         await Promise.all([
           supabase.from('products').select('id', { count: 'exact', head: true }).eq('is_active', true),
           supabase.from('categories').select('id', { count: 'exact', head: true }),
           supabase.from('inventory').select('physical_stock'),
           supabase.from('product_availability').select('available_stock, stock_status'),
-          supabase.from('quotations').select('status'),
           supabase.from('reservations').select('status'),
         ])
       const availability = availabilityRes.data || []
-      const quotationCounts = countBy(quotationsRes.data || [], 'status')
       const reservationCounts = countBy(reservationsRes.data || [], 'status')
       return {
         active_products: productsRes.count ?? 0,
@@ -361,7 +306,6 @@ export function createSupabaseAdminApi(supabase) {
         total_physical_stock: (inventoryRes.data || []).reduce((s, r) => s + (r.physical_stock || 0), 0),
         low_stock_products: availability.filter((a) => a.stock_status === 'low_stock').length,
         out_of_stock_products: availability.filter((a) => a.stock_status === 'out_of_stock').length,
-        pending_quotations: quotationCounts.pending || 0,
         pending_reservations: reservationCounts.pending || 0,
         confirmed_reservations: reservationCounts.confirmed || 0,
         ready_for_pickup: reservationCounts.ready_for_pickup || 0,
@@ -418,7 +362,6 @@ export function createSupabaseAdminApi(supabase) {
       const map = Object.fromEntries(saved.map((r) => [r.key, r.value]))
       return {
         reservation_expiration_hours: map.reservation_expiration_hours || '48',
-        quotation_expiry_days: map.quotation_expiry_days || '7',
         default_low_stock_threshold: map.default_low_stock_threshold || '5',
         staff_registration_code: map.staff_registration_code || '',
         store_name: map.store_name || '',

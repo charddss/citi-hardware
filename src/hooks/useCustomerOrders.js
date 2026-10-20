@@ -1,39 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getQuotationApi, getReservationApi } from '../services'
-
-export function useMyQuotations() {
-  return useQuery({
-    queryKey: ['my-quotations'],
-    queryFn: () => getQuotationApi().listMyQuotations(),
-  })
-}
-
-export function useQuotation(id) {
-  return useQuery({
-    queryKey: ['quotation', id],
-    queryFn: () => getQuotationApi().getQuotation(id),
-    enabled: Boolean(id),
-  })
-}
-
-export function useSubmitQuotation() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (payload) => getQuotationApi().submitQuotation(payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-quotations'] }),
-  })
-}
-
-export function useCancelQuotation() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (id) => getQuotationApi().cancelQuotation(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['my-quotations'] })
-      qc.invalidateQueries({ queryKey: ['quotation'] })
-    },
-  })
-}
+import { getReservationApi } from '../services'
 
 export function useMyReservations() {
   return useQuery({

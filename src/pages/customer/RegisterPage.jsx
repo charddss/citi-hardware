@@ -15,7 +15,7 @@ const ROLE_OPTIONS = [
     value: 'customer',
     label: 'Customer',
     icon: ShoppingBag,
-    description: 'Reserve products and request quotations',
+    description: 'Reserve available products online for pickup',
   },
   {
     value: 'staff',
@@ -113,7 +113,7 @@ export default function RegisterPage() {
           </span>
           <div>
             <h1 className="text-xl font-bold text-ink-900">Create your account</h1>
-            <p className="text-sm text-ink-500">Reserve products and request quotations online.</p>
+            <p className="text-sm text-ink-500">Reserve products online for in-store pickup.</p>
           </div>
         </div>
 

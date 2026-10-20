@@ -11,27 +11,6 @@ export function useDashboardStats() {
   return useAdminQuery(['admin', 'stats'], () => api().getDashboardStats())
 }
 
-export function useAdminQuotations(filters) {
-  return useAdminQuery(['admin', 'quotations', filters], () => api().listQuotations(filters))
-}
-
-export function useAdminQuotation(id) {
-  return useAdminQuery(['admin', 'quotation', id], () => api().adminGetQuotation(id), {
-    enabled: Boolean(id),
-  })
-}
-
-export function useAdminUpdateQuotation() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (payload) => api().adminUpdateQuotation(payload),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['admin', 'quotations'] })
-      qc.invalidateQueries({ queryKey: ['admin', 'quotation'] })
-    },
-  })
-}
-
 export function useAdminReservations(filters) {
   return useAdminQuery(['admin', 'reservations', filters], () => api().listReservations(filters))
 }

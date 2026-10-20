@@ -20,8 +20,6 @@ function emptyDb() {
     products: [],
     inventory: [],
     stock_movements: [],
-    quotations: [],
-    quotation_items: [],
     reservations: [],
     reservation_items: [],
     audit_logs: [],

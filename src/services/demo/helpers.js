@@ -64,9 +64,6 @@ export function genNumber(db, prefix) {
   do {
     const rand = Math.random().toString(36).slice(2, 8).toUpperCase()
     number = `${prefix}-${y}${m}${d}-${rand}`
-  } while (
-    db.quotations.some((q) => q.quotation_number === number) ||
-    db.reservations.some((r) => r.reservation_number === number)
-  )
+  } while (db.reservations.some((r) => r.reservation_number === number))
   return number
 }

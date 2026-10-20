@@ -1,6 +1,6 @@
 # CitiHardware Store & Stock Availability System with Online Product Reservation
 
-A full-stack web system for **CitiHardware Iligan – Tibanga**: a live product catalog with stock availability, online **product reservations** (pick up in store) and **quotation requests** (bulk/custom pricing), plus a staff/admin dashboard for managing inventory, reservations, quotations, customers, and store settings.
+A full-stack web system for **CitiHardware Iligan – Tibanga**: a live product catalog with stock availability, online **product reservations** (pick up in store), plus a staff/admin dashboard for managing inventory, reservations, customers, and store settings.
 
 Built with **React 19 + Vite + Tailwind CSS 4** and **Supabase** (PostgreSQL, Row Level Security, RPCs, Auth, Storage).
 
@@ -11,21 +11,19 @@ Built with **React 19 + Vite + Tailwind CSS 4** and **Supabase** (PostgreSQL, Ro
 ### Customer (storefront)
 - Browse products with search, category/brand/price/availability filters, sorting, and pagination
 - Product detail pages with live stock availability (in stock / low stock / out of stock)
-- **Quotation cart** → request a quotation with notes; track status (pending → under review → quotation ready → accepted/rejected) with expiry
-- **Reserve for pickup** with quantity validation; reservations move through confirmed → ready for pickup → completed
+- **Add to cart** → review quantities in the cart, then **Reserve for pickup**; reservations move through confirmed → ready for pickup → completed
 - Cancel own pending/confirmed reservations (allocation is released automatically)
 - Order history, profile management, forgot-password, store location page
 
 ### Staff (`staff` role) / Admin (`admin` role)
 - Dashboard: KPIs, reservations by status, stock by category, needs-attention links, recent audit activity
 - Reservation management: confirm / reject (with reason) / mark ready (with instructions) / complete / cancel
-- Quotation management: line pricing editor, status transitions, customer-facing notes
 - Catalog: create/edit products, image upload, archive/restore, categories overview
 - Inventory: stock in / stock out / adjustments with reasons, full movement history (manual + reservation activity)
 - Customers: search, role management (admin only), suspend/restore
 - Reports: reservation pipeline, top products, stock health, value signals
 - Audit logs: every staff action recorded with actor and details
-- Settings (admin only): store info, map coordinates, reservation/quotation expiries, low-stock default, homepage promotions (JSON)
+- Settings (admin only): store info, map coordinates, reservation expiry, low-stock default, staff registration code, homepage promotions (JSON)
 
 ### Security model
 - **Postgres RLS** on every table; customers only see their own records; staff read/operate; admin-only writes guarded by `is_admin_role()`
@@ -72,8 +70,8 @@ No Supabase keys configured? The app automatically runs in **demo mode** with se
 Live database checks (Node 18+):
 
 ```bash
-node scripts/e2e-smoke.mjs customer   # customer flows against hosted Supabase (26 checks total)
-node scripts/e2e-smoke.mjs admin      # staff reservation/quotation lifecycle
+node scripts/e2e-smoke.mjs customer   # customer flows against hosted Supabase (23 checks total)
+node scripts/e2e-smoke.mjs admin      # staff reservation lifecycle
 node scripts/storage-smoke.mjs        # storage bucket: staff upload, public read, anon write denied
 ```
 
@@ -95,6 +93,9 @@ The schema ships as numbered migrations in `supabase/migrations/`:
 | `0008_seed.sql` | 10 categories, 86 sample products + initial inventory |
 | `0009_fix_cancel_allocation_release.sql` | Ensures cancellation releases allocated stock |
 | `0010_store_location.sql` | Verified store address + map pin coordinates |
+| `0011_register_role_access_code.sql` | Optional role selection at signup guarded by `staff_registration_code` |
+| `0012_drop_quotations.sql` | Removes the quotation feature (tables, enum, functions, setting) |
+| `0013_fix_handle_new_user_role.sql` | Fixes signup trigger role cast (text → `user_role`) |
 
 `supabase/setup.sql` is the single-file equivalent of all migrations (generated).
 
@@ -123,7 +124,7 @@ Paste `supabase/setup.sql` into the Dashboard SQL Editor and run it.
 ```
 src/
 ├── components/     # UI kit (Button, FormFields, Modal, Badge, States), guards, admin pagination
-├── context/        # Auth, Cart (quotation/reserve draft), Toast
+├── context/        # Auth, Cart (reserve draft), Toast
 ├── layouts/        # CustomerLayout (Header/Footer), AdminLayout (Sidebar)
 ├── hooks/          # React Query hooks (useCatalog, useCustomerOrders, useAdmin)
 ├── lib/            # Supabase client, config flags
@@ -142,22 +143,19 @@ src/
 
 ### Key business rules
 - **Reservations:** submitting records the request (no stock held); **confirmation allocates stock** (`allocated_stock`), which reduces `available_stock = physical − allocated`. Completion deducts physical stock; cancel/reject/expire release the allocation. Expiry is driven by `reservation_expiration_hours` (default 48h) and the `expire_reservations()` RPC.
-- **Quotations:** created at current retail price with `quotation_expiry_days` (default 7). Staff re-price lines; customers can only cancel `pending`/`under_review`.
+- **Cart:** adding to the cart is client-side only; quantities are validated against available stock when the reservation is submitted.
 - **Availability:** `in_stock` / `low_stock` (≤ threshold) / `out_of_stock`, computed by the `product_availability` view.
 
-### Statuses
+### Statuses (reservations)
 
-| Reservations | Quotations |
-| --- | --- |
-| `pending → confirmed → ready_for_pickup → completed` | `pending → under_review → quotation_ready → accepted` |
-| `rejected`, `cancelled`, `expired` | `rejected`, `cancelled`, `expired` |
+`pending → confirmed → ready_for_pickup → completed`, plus `rejected`, `cancelled`, `expired`.
 
 ---
 
 ## Testing
 
-- **Unit/integration (Vitest + jsdom):** validators, formatters, and the demo backend services (catalog filters, reservation lifecycle incl. allocation release regression, quotation pricing, admin guards/roles/settings), plus UI-kit component tests → `npm test`
-- **Live E2E (`scripts/e2e-smoke.mjs`):** 26 checks against the hosted Supabase project covering RLS, RPC guards, allocation lifecycle, quotations, audit logs
+- **Unit/integration (Vitest + jsdom):** validators, formatters, and the demo backend services (catalog filters, reservation lifecycle incl. allocation release regression, admin guards/roles/settings), plus UI-kit component tests → `npm test`
+- **Live E2E (`scripts/e2e-smoke.mjs`):** 23 checks against the hosted Supabase project covering RLS, RPC guards, allocation lifecycle, audit logs
 - **Storage (`scripts/storage-smoke.mjs`):** staff upload/read/delete + anon write rejection
 
 ## Store location (verified)

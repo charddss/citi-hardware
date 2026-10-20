@@ -23,94 +23,6 @@ export function createDemoAdminApi() {
   const uid = () => demoSessionUserId()
 
   return {
-    // ---- Quotations --------------------------------------------------------
-    async listQuotations(filters = {}) {
-      await delay()
-      staffProfile(db(), uid())
-      const { status = '', q = '', page = 1, pageSize = 20 } = filters
-      let items = [...db().quotations]
-      if (status) items = items.filter((x) => x.status === status)
-      if (q.trim()) {
-        const needle = q.trim().toLowerCase()
-        items = items.filter(
-          (x) =>
-            x.quotation_number.toLowerCase().includes(needle) ||
-            x.customer_name.toLowerCase().includes(needle) ||
-            x.customer_email.toLowerCase().includes(needle),
-        )
-      }
-      const total = items.length
-      const start = (page - 1) * pageSize
-      return { items: items.slice(start, start + pageSize), total, page, pageSize }
-    },
-
-    async adminGetQuotation(id) {
-      const database = db()
-      staffProfile(database, uid())
-      const quotation = database.quotations.find((q) => q.id === id)
-      if (!quotation) throw new Error('Quotation not found.')
-      return {
-        ...quotation,
-        items: database.quotation_items
-          .filter((i) => i.quotation_id === id)
-          .map((item) => {
-            const product = database.products.find((p) => p.id === item.product_id)
-            return {
-              ...item,
-              product_name: item.product_name || product?.name || 'Product',
-              product_unit: product?.unit || '',
-            }
-          }),
-      }
-    },
-
-    async adminUpdateQuotation({ id, status, items, notes }) {
-      await delay(300)
-      const database = db()
-      const profile = staffProfile(database, uid())
-      const quotation = database.quotations.find((q) => q.id === id)
-      if (!quotation) throw new Error('Quotation not found.')
-      if (['cancelled', 'expired'].includes(quotation.status)) {
-        throw new Error('This quotation is closed and cannot be edited.')
-      }
-      if (items) {
-        if (!items.length) throw new Error('A quotation must contain at least one product line.')
-        database.quotation_items = database.quotation_items.filter((i) => i.quotation_id !== id)
-        let total = 0
-        for (const line of items) {
-          const qty = Number(line.quantity)
-          const price = Number(line.quoted_unit_price)
-          if (!Number.isFinite(qty) || qty <= 0) throw new Error('Invalid quantity in quotation items.')
-          if (!Number.isFinite(price) || price < 0) throw new Error('Invalid quoted price in quotation items.')
-          const product = database.products.find((p) => p.id === line.product_id)
-          if (!product) throw new Error('A referenced product no longer exists.')
-          const subtotal = qty * price
-          total += subtotal
-          database.quotation_items.push({
-            id: nextId(database, 'qi'),
-            quotation_id: id,
-            product_id: product.id,
-            product_name: product.name,
-            quantity: qty,
-            quoted_unit_price: price,
-            subtotal,
-          })
-        }
-        quotation.subtotal = total
-        quotation.total_amount = total
-      }
-      const allowed = ['pending', 'under_review', 'quotation_ready', 'accepted', 'rejected']
-      if (status) {
-        if (!allowed.includes(status)) throw new Error(`Status ${status} cannot be set by an administrator.`)
-        quotation.status = status
-      }
-      if (notes !== undefined && notes !== null) quotation.administrator_notes = notes
-      quotation.updated_at = nowIso()
-      writeAudit(database, profile.id, 'quotation_updated', 'quotation', id, { status: quotation.status })
-      saveDb(database)
-      return { id, status: quotation.status, total_amount: quotation.total_amount }
-    },
-
     // ---- Reservations ------------------------------------------------------
     async listReservations(filters = {}) {
       await this.expireAll()
@@ -552,7 +464,6 @@ export function createDemoAdminApi() {
         total_physical_stock: availRows.reduce((sum, a) => sum + a.physical_stock, 0),
         low_stock_products: availRows.filter((a) => a.stock_status === 'low_stock').length,
         out_of_stock_products: availRows.filter((a) => a.stock_status === 'out_of_stock').length,
-        pending_quotations: database.quotations.filter((q) => q.status === 'pending').length,
         pending_reservations: database.reservations.filter((r) => r.status === 'pending').length,
         confirmed_reservations: database.reservations.filter((r) => r.status === 'confirmed').length,
         ready_for_pickup: database.reservations.filter((r) => r.status === 'ready_for_pickup').length,

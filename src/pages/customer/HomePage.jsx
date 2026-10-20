@@ -48,8 +48,8 @@ export default function HomePage() {
             Check hardware stock and reserve before you visit the store
           </h1>
           <p className="mt-3 max-w-xl text-sm text-primary-100 sm:text-base">
-            Browse cement, paints, lumber, steel, electrical, plumbing, tools, and more. Get a
-            quotation request or reserve available products online for pickup.
+            Browse cement, paints, lumber, steel, electrical, plumbing, tools, and more. Add
+            items to your cart and reserve them online for pickup.
           </p>
           <form onSubmit={submitSearch} className="mt-6 flex max-w-xl gap-2">
             <div className="relative flex-1">
@@ -295,7 +295,7 @@ export default function HomePage() {
           {[
             [PackageCheck, 'Accurate availability', 'Stock status updates with every reservation and pickup.'],
             [CalendarCheck, 'Online reservation', 'Reserve items before visiting to secure your pickup.'],
-            [ShieldCheck, 'Protected accounts', 'Your quotations and reservations are private to you.'],
+            [ShieldCheck, 'Protected accounts', 'Your reservations are private to you.'],
           ].map(([Icon, title, text]) => (
             <div key={title} className="flex gap-3">
               <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary-600" />

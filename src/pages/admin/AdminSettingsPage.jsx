@@ -13,7 +13,6 @@ const FIELD_HINTS = {
   store_latitude: 'Decimal degrees, e.g. 8.2317. Leave empty until the exact location is verified.',
   store_longitude: 'Decimal degrees, e.g. 124.2464. Leave empty until the exact location is verified.',
   reservation_expiration_hours: 'Hours before an unconfirmed reservation auto-expires.',
-  quotation_expiry_days: 'Days before a prepared quotation auto-expires.',
   default_low_stock_threshold: 'Fallback threshold for newly created products.',
   staff_registration_code:
     'Code customers must enter to register as staff or admin. Hide this from customers.',
@@ -35,7 +34,7 @@ function SettingsForm({ initial, canEdit }) {
 
   async function onSubmit(event) {
     event.preventDefault()
-    for (const key of ['reservation_expiration_hours', 'quotation_expiry_days', 'default_low_stock_threshold']) {
+    for (const key of ['reservation_expiration_hours', 'default_low_stock_threshold']) {
       const num = Number(values[key])
       if (!Number.isInteger(num) || num < 0) {
         setError('Operational settings must be whole numbers of zero or greater.')
@@ -135,7 +134,7 @@ function SettingsForm({ initial, canEdit }) {
             <Settings2 className="h-4 w-4 text-primary-600" />
             <h2 className="text-sm font-semibold text-ink-900">Operational settings</h2>
           </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Input
               label="Reservation expiry (hours)"
               type="number"
@@ -144,15 +143,6 @@ function SettingsForm({ initial, canEdit }) {
               hint={FIELD_HINTS.reservation_expiration_hours}
               disabled={!canEdit || busy}
               onChange={(e) => set('reservation_expiration_hours', e.target.value)}
-            />
-            <Input
-              label="Quotation expiry (days)"
-              type="number"
-              min="0"
-              value={values.quotation_expiry_days || ''}
-              hint={FIELD_HINTS.quotation_expiry_days}
-              disabled={!canEdit || busy}
-              onChange={(e) => set('quotation_expiry_days', e.target.value)}
             />
             <Input
               label="Default low-stock threshold"

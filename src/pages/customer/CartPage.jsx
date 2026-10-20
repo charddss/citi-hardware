@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarCheck, ClipboardList, ShoppingCart, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarCheck, ShoppingCart, Trash2 } from 'lucide-react'
 import { useCart } from '../../context/CartContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { Button, buttonClasses } from '../../components/ui/Button.jsx'
@@ -7,18 +7,10 @@ import { EmptyState } from '../../components/ui/States.jsx'
 import { ProductImage } from '../../components/product/ProductImage.jsx'
 import { formatPrice } from '../../utils/format.js'
 
-export default function QuotationCartPage() {
+export default function CartPage() {
   const { items, count, subtotal, setQuantity, removeItem, clear } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
-
-  function goRequest() {
-    if (!user) {
-      navigate('/login', { state: { from: '/cart' } })
-      return
-    }
-    navigate('/quotation/request')
-  }
 
   function goReserve() {
     if (!user) {
@@ -33,8 +25,8 @@ export default function QuotationCartPage() {
       <div className="mx-auto max-w-3xl px-4 py-16">
         <EmptyState
           icon={ShoppingCart}
-          title="Your quotation cart is empty"
-          description="Browse the catalog and add products to request a price quotation or reserve them for pickup."
+          title="Your cart is empty"
+          description="Browse the catalog and add products to reserve them for pickup."
           action={
             <Link to="/products">
               <Button type="button">
@@ -51,10 +43,9 @@ export default function QuotationCartPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900">Quotation Cart</h1>
+          <h1 className="text-2xl font-bold text-ink-900">Your Cart</h1>
           <p className="mt-1 text-sm text-ink-600">
-            {count} item{count === 1 ? '' : 's'} ready to request a quotation or reserve for
-            pickup.
+            {count} item{count === 1 ? '' : 's'} ready to reserve for pickup.
           </p>
         </div>
         <button
@@ -145,15 +136,12 @@ export default function QuotationCartPage() {
             </div>
           </dl>
           <p className="mt-3 rounded-lg bg-ink-50 p-2.5 text-xs text-ink-600">
-            Prices are indicative. Final prices are confirmed in your official quotation, and
-            stock is only reserved after staff confirmation.
+            Reservations are requests only - stock is allocated and prices are confirmed at
+            the store when staff approve your pickup.
           </p>
 
           <div className="mt-4 space-y-2">
-            <Button type="button" className="w-full" onClick={goRequest}>
-              <ClipboardList className="h-4 w-4" /> Request Quotation
-            </Button>
-            <Button type="button" variant="outline" className="w-full" onClick={goReserve}>
+            <Button type="button" className="w-full" onClick={goReserve}>
               <CalendarCheck className="h-4 w-4" /> Reserve for Pickup
             </Button>
             <Link to="/products" className={buttonClasses({ variant: 'ghost', className: 'w-full' })}>

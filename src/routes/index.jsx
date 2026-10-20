@@ -6,10 +6,7 @@ import { RequireAuth, RequireRole } from '../components/guards/Guards.jsx'
 import HomePage from '../pages/customer/HomePage.jsx'
 import ProductsPage from '../pages/customer/ProductsPage.jsx'
 import ProductDetailsPage from '../pages/customer/ProductDetailsPage.jsx'
-import QuotationCartPage from '../pages/customer/QuotationCartPage.jsx'
-import RequestQuotationPage from '../pages/customer/RequestQuotationPage.jsx'
-import QuotationDetailsPage from '../pages/customer/QuotationDetailsPage.jsx'
-import MyQuotationsPage from '../pages/customer/MyQuotationsPage.jsx'
+import CartPage from '../pages/customer/CartPage.jsx'
 import ReserveOrderPage from '../pages/customer/ReserveOrderPage.jsx'
 import MyReservationsPage from '../pages/customer/MyReservationsPage.jsx'
 import ReservationDetailsPage from '../pages/customer/ReservationDetailsPage.jsx'
@@ -27,8 +24,6 @@ import AdminProductFormPage from '../pages/admin/AdminProductFormPage.jsx'
 import AdminCategoriesPage from '../pages/admin/AdminCategoriesPage.jsx'
 import AdminInventoryPage from '../pages/admin/AdminInventoryPage.jsx'
 import AdminStockMovementsPage from '../pages/admin/AdminStockMovementsPage.jsx'
-import AdminQuotationsPage from '../pages/admin/AdminQuotationsPage.jsx'
-import AdminQuotationDetailsPage from '../pages/admin/AdminQuotationDetailsPage.jsx'
 import AdminReservationsPage from '../pages/admin/AdminReservationsPage.jsx'
 import AdminReservationDetailsPage from '../pages/admin/AdminReservationDetailsPage.jsx'
 import AdminCustomersPage from '../pages/admin/AdminCustomersPage.jsx'
@@ -43,10 +38,7 @@ export default function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="products/:id" element={<ProductDetailsPage />} />
-        <Route path="cart" element={<QuotationCartPage />} />
-        <Route path="quotation/request" element={<RequireAuth><RequestQuotationPage /></RequireAuth>} />
-        <Route path="quotation/:id" element={<RequireAuth><QuotationDetailsPage /></RequireAuth>} />
-        <Route path="my-quotations" element={<RequireAuth><MyQuotationsPage /></RequireAuth>} />
+        <Route path="cart" element={<CartPage />} />
         <Route path="reserve/checkout" element={<RequireAuth><ReserveOrderPage /></RequireAuth>} />
         <Route path="my-reservations" element={<RequireAuth><MyReservationsPage /></RequireAuth>} />
         <Route path="reservations/:id" element={<RequireAuth><ReservationDetailsPage /></RequireAuth>} />
@@ -73,8 +65,6 @@ export default function AppRoutes() {
         <Route path="categories" element={<AdminCategoriesPage />} />
         <Route path="inventory" element={<AdminInventoryPage />} />
         <Route path="inventory/movements" element={<AdminStockMovementsPage />} />
-        <Route path="quotations" element={<AdminQuotationsPage />} />
-        <Route path="quotations/:id" element={<AdminQuotationDetailsPage />} />
         <Route path="reservations" element={<AdminReservationsPage />} />
         <Route path="reservations/:id" element={<AdminReservationDetailsPage />} />
         <Route path="customers" element={<AdminCustomersPage />} />

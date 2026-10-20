@@ -45,10 +45,10 @@ export default function ProductDetailsPage() {
     setQty((current) => Math.min(Math.max(1, current + delta), maxQty))
   }
 
-  function handleAddToQuote() {
+  function handleAddToCart() {
     if (!product || outOfStock) return
     addItem(product, qty)
-    toast.success(`${qty} x ${product.name} added to your quotation cart.`)
+    toast.success(`${qty} x ${product.name} added to your cart.`)
   }
 
   async function handleReserve() {
@@ -199,10 +199,10 @@ export default function ProductDetailsPage() {
               type="button"
               variant="outline"
               className="flex-1"
-              onClick={handleAddToQuote}
+              onClick={handleAddToCart}
               disabled={outOfStock}
             >
-              <ShoppingCart className="h-4 w-4" /> Add to Quotation
+              <ShoppingCart className="h-4 w-4" /> Add to Cart
             </Button>
             <Button
               type="button"

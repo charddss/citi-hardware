@@ -60,10 +60,6 @@ export const productSchema = z.object({
     .default(0),
 })
 
-export const quotationRequestSchema = z.object({
-  notes: z.string().max(1000, 'Notes are too long').optional().default(''),
-})
-
 export const reservationRequestSchema = z.object({
   notes: z.string().max(1000, 'Notes are too long').optional().default(''),
 })

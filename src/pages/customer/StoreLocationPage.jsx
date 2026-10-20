@@ -43,7 +43,7 @@ export default function StoreLocationPage() {
       <div>
         <h1 className="text-2xl font-bold text-ink-900">Visit Our Store</h1>
         <p className="mt-1 text-sm text-ink-600">
-          Pick up reservations and quotations in person at our Tibanga branch.
+          Pick up reservations in person at our Tibanga branch.
         </p>
       </div>
 

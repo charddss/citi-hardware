@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowRight,
   CalendarCheck,
-  ClipboardList,
   PackageCheck,
   PackageOpen,
   Boxes,
@@ -87,13 +86,6 @@ export default function AdminDashboardPage() {
           icon={PackageCheck}
           hint="Prepared orders"
           tone="success"
-        />
-        <StatCard
-          label="Pending quotations"
-          value={stats.pending_quotations ?? 0}
-          icon={ClipboardList}
-          hint="Awaiting review"
-          tone="info"
         />
         <StatCard
           label="Low stock items"
@@ -204,17 +196,6 @@ export default function AdminDashboardPage() {
                 </span>
                 <span className="flex items-center gap-2 font-bold text-primary-700">
                   {stats.pending_reservations ?? 0} <ArrowRight className="h-4 w-4" />
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/admin/quotations?status=pending"
-                className="flex items-center justify-between rounded-lg border border-ink-200 px-3 py-2.5 hover:border-primary-300 hover:bg-primary-50"
-              >
-                <span className="text-ink-700">Quotations waiting for review</span>
-                <span className="flex items-center gap-2 font-bold text-primary-700">
-                  {stats.pending_quotations ?? 0} <ArrowRight className="h-4 w-4" />
                 </span>
               </Link>
             </li>

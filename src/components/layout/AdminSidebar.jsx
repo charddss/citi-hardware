@@ -5,7 +5,6 @@ import {
   Tags,
   Boxes,
   History,
-  ClipboardList,
   CalendarCheck,
   Users,
   BarChart3,
@@ -36,10 +35,7 @@ const GROUPS = [
   },
   {
     label: 'Requests',
-    links: [
-      { to: '/admin/quotations', icon: ClipboardList, label: 'Quotations' },
-      { to: '/admin/reservations', icon: CalendarCheck, label: 'Reservations' },
-    ],
+    links: [{ to: '/admin/reservations', icon: CalendarCheck, label: 'Reservations' }],
   },
   {
     label: 'People',

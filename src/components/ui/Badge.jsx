@@ -19,9 +19,6 @@ export function Badge({ tone = 'neutral', children, className = '' }) {
 
 const STATUS_TONES = {
   pending: 'warning',
-  under_review: 'info',
-  quotation_ready: 'info',
-  accepted: 'success',
   confirmed: 'success',
   ready_for_pickup: 'dark',
   completed: 'success',
@@ -37,9 +34,6 @@ const STATUS_TONES = {
 
 const STATUS_LABELS = {
   pending: 'Pending',
-  under_review: 'Under Review',
-  quotation_ready: 'Quotation Ready',
-  accepted: 'Accepted',
   confirmed: 'Confirmed',
   ready_for_pickup: 'Ready for Pickup',
   completed: 'Completed',

@@ -52,7 +52,7 @@ export default function LoginPage() {
           </span>
           <div>
             <h1 className="text-xl font-bold text-ink-900">Sign in</h1>
-            <p className="text-sm text-ink-500">Access your quotations and reservations.</p>
+            <p className="text-sm text-ink-500">Access your reservations and order history.</p>
           </div>
         </div>
 

@@ -93,7 +93,7 @@ export function Header() {
         <Link
           to="/cart"
           className="relative ml-auto rounded-lg p-2 text-ink-600 hover:bg-ink-100 lg:ml-2"
-          aria-label={`Quotation cart with ${count} items`}
+          aria-label={`Cart with ${count} items`}
         >
           <ShoppingCart className="h-5 w-5" />
           {count > 0 && (
@@ -120,9 +120,6 @@ export function Header() {
                   <p className="truncate text-sm font-semibold text-ink-900">{profile?.full_name}</p>
                   <p className="truncate text-xs text-ink-500">{profile?.email}</p>
                 </div>
-                <AccountLink to="/my-quotations" icon={ClipboardList} onClick={() => setAccountOpen(false)}>
-                  My Quotations
-                </AccountLink>
                 <AccountLink to="/my-reservations" icon={Package} onClick={() => setAccountOpen(false)}>
                   My Reservations
                 </AccountLink>
@@ -193,9 +190,6 @@ export function Header() {
           <div className="mt-3 flex flex-col gap-2 border-t border-ink-100 pt-3">
             {user ? (
               <>
-                <Link to="/my-quotations" className="text-sm font-medium text-ink-700" onClick={() => setMenuOpen(false)}>
-                  My Quotations
-                </Link>
                 <Link to="/my-reservations" className="text-sm font-medium text-ink-700" onClick={() => setMenuOpen(false)}>
                   My Reservations
                 </Link>

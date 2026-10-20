@@ -15,9 +15,9 @@ export function ProductCard({ product }) {
   const navigate = useNavigate()
   const reservable = product.stock_status !== 'out_of_stock'
 
-  function handleAddToQuotation() {
+  function handleAddToCart() {
     addItem(product, 1)
-    toast.success(`${product.name} added to your quotation cart.`)
+    toast.success(`${product.name} added to your cart.`)
   }
 
   function handleReserve() {
@@ -66,8 +66,8 @@ export function ProductCard({ product }) {
             >
               <Eye className="h-4 w-4" /> Details
             </Link>
-            <Button size="sm" variant="outline" className="flex-1" onClick={handleAddToQuotation}>
-              <ShoppingCart className="h-4 w-4" /> Quote
+            <Button size="sm" variant="outline" className="flex-1" onClick={handleAddToCart}>
+              <ShoppingCart className="h-4 w-4" /> Add to Cart
             </Button>
           </div>
           <Button

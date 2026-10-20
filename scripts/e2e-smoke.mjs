@@ -139,19 +139,9 @@ async function phaseCustomer() {
   const inventory = await rest('/rest/v1/inventory?select=physical_stock,allocated_stock&limit=5')
   check('inventory table hidden from customers', inventory.ok && inventory.data?.length === 0, `${inventory.data?.length ?? 'err'} rows`)
 
-  // Quotation flow
-  const quote = await rpc('create_quotation', {
-    p_items: [{ product_id: product.id, quantity: 5 }],
-    p_notes: 'E2E smoke quotation',
-  })
-  check('create_quotation succeeds', quote.ok && quote.data?.quotation_number?.startsWith('QT-'), quote.data?.quotation_number)
-
-  const myQuotes = await rest('/rest/v1/quotations?select=id,status')
-  check('customer sees own quotations', myQuotes.ok && myQuotes.data?.some((q) => q.id === quote.data?.id), `${myQuotes.data?.length} row(s)`)
-
   // Store the ids for the admin phase via console (also written to a temp state file)
   const { writeFileSync } = await import('node:fs')
-  writeFileSync('.e2e-state.json', JSON.stringify({ reservationId, quoteId: quote.data?.id, productId: product.id }, null, 2))
+  writeFileSync('.e2e-state.json', JSON.stringify({ reservationId, productId: product.id }, null, 2))
   console.log('\nState saved to .e2e-state.json for the admin phase.')
 }
 
@@ -204,15 +194,6 @@ async function phaseAdmin() {
   // Complete twice must fail (guarded transition)
   const completeAgain = await rpc('complete_reservation', { p_id: reservationId })
   check('second complete attempt is rejected', !completeAgain.ok, String(completeAgain.data?.message || '').slice(0, 80))
-
-  // Quotation review
-  const updated = await rpc('update_quotation', {
-    p_id: state.quoteId,
-    p_status: 'quotation_ready',
-    p_items: [{ product_id: state.productId, quantity: 5, quoted_unit_price: 500 }],
-    p_admin_notes: 'E2E quoted price applied',
-  })
-  check('update_quotation with admin pricing succeeds', updated.ok && updated.data?.status === 'quotation_ready' && Number(updated.data?.total_amount) === 2500, JSON.stringify(updated.data || updated.data?.message))
 
   // Cancel path with allocation release (delta-based)
   const invPreCancel = await rest(`/rest/v1/inventory?select=allocated_stock&product_id=eq.${state.productId}`)

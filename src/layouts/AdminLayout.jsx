@@ -11,7 +11,6 @@ const TITLES = {
   '/admin/categories': 'Category Management',
   '/admin/inventory': 'Inventory Management',
   '/admin/inventory/movements': 'Stock Movement History',
-  '/admin/quotations': 'Quotation Management',
   '/admin/reservations': 'Reservation Management',
   '/admin/customers': 'Customer Management',
   '/admin/reports': 'Reports',

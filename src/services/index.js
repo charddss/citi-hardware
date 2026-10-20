@@ -1,12 +1,10 @@
 import { getSupabaseClient } from '../lib/supabase.js'
 import { createDemoAuthApi } from './demo/auth.js'
 import { createDemoCatalogApi } from './demo/catalog.js'
-import { createDemoQuotationApi } from './demo/quotations.js'
 import { createDemoReservationApi } from './demo/reservations.js'
 import { createDemoAdminApi } from './demo/admin.js'
 import { createSupabaseAuthApi } from './supabase/auth.js'
 import { createSupabaseCatalogApi } from './supabase/catalog.js'
-import { createSupabaseQuotationApi } from './supabase/quotations.js'
 import { createSupabaseReservationApi } from './supabase/reservations.js'
 import { createSupabaseAdminApi } from './supabase/admin.js'
 
@@ -22,11 +20,6 @@ export function getAuthApi() {
 export function getCatalogApi() {
   const supabase = getSupabaseClient()
   return supabase ? createSupabaseCatalogApi(supabase) : createDemoCatalogApi()
-}
-
-export function getQuotationApi() {
-  const supabase = getSupabaseClient()
-  return supabase ? createSupabaseQuotationApi(supabase) : createDemoQuotationApi()
 }
 
 export function getReservationApi() {

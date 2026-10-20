@@ -22,7 +22,7 @@ export function Footer() {
           <h3 className="text-sm font-semibold uppercase tracking-wide text-white">Browse</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link to="/products" className="hover:text-white">Product Catalog</Link></li>
-            <li><Link to="/cart" className="hover:text-white">Quotation Cart</Link></li>
+            <li><Link to="/cart" className="hover:text-white">Cart</Link></li>
             <li><Link to="/my-reservations" className="hover:text-white">My Reservations</Link></li>
             <li><Link to="/store-location" className="hover:text-white">Store Location</Link></li>
           </ul>

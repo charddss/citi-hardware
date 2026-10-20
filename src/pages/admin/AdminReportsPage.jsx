@@ -1,12 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Boxes, CalendarCheck, ClipboardList, PackageOpen, Tags } from 'lucide-react'
-import {
-  useDashboardStats,
-  useAdminReservations,
-  useAdminQuotations,
-  useAdminInventory,
-} from '../../hooks/useAdmin.js'
+import { Boxes, CalendarCheck, PackageOpen, Tags } from 'lucide-react'
+import { useDashboardStats, useAdminReservations, useAdminInventory } from '../../hooks/useAdmin.js'
 import { StatCard } from '../../components/ui/Card.jsx'
 import { ErrorState, PageLoading } from '../../components/ui/States.jsx'
 import { formatPrice } from '../../utils/format.js'
@@ -38,7 +33,6 @@ function sumBy(items, key) {
 export default function AdminReportsPage() {
   const { data: stats, isLoading, isError, error, refetch } = useDashboardStats()
   const { data: completed } = useAdminReservations({ status: 'completed', pageSize: 100 })
-  const { data: accepted } = useAdminQuotations({ status: 'accepted', pageSize: 100 })
   const { data: inventory } = useAdminInventory({ pageSize: 100 })
 
   if (isLoading) return <PageLoading label="Loading reports..." />
@@ -78,11 +72,10 @@ export default function AdminReportsPage() {
     }))
 
   const completedValue = sumBy(completed?.items, 'subtotal')
-  const acceptedValue = sumBy(accepted?.items, 'total_amount')
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           label="Active products"
           value={stats.active_products ?? 0}
@@ -115,13 +108,6 @@ export default function AdminReportsPage() {
           icon={CalendarCheck}
           tone="success"
           hint={`${completed?.total ?? 0} collected`}
-        />
-        <StatCard
-          label="Awaiting quotation review"
-          value={stats.pending_quotations ?? 0}
-          icon={ClipboardList}
-          tone="info"
-          hint="Pending requests"
         />
       </div>
 
@@ -223,9 +209,7 @@ export default function AdminReportsPage() {
 
         <section className="rounded-xl border border-ink-200 bg-white p-5">
           <h2 className="text-sm font-semibold text-ink-900">Value signals</h2>
-          <p className="mt-1 text-xs text-ink-500">
-            Snapshot sums from completed orders and accepted quotations.
-          </p>
+          <p className="mt-1 text-xs text-ink-500">Snapshot sum from completed orders.</p>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex items-center justify-between rounded-lg bg-emerald-50 px-4 py-3">
               <dt className="font-medium text-emerald-800">
@@ -233,18 +217,6 @@ export default function AdminReportsPage() {
               </dt>
               <dd className="text-lg font-bold text-emerald-700">
                 {formatPrice(completedValue)}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between rounded-lg bg-sky-50 px-4 py-3">
-              <dt className="font-medium text-sky-800">
-                Accepted quotations ({accepted?.total ?? 0})
-              </dt>
-              <dd className="text-lg font-bold text-sky-700">{formatPrice(acceptedValue)}</dd>
-            </div>
-            <div className="flex items-center justify-between rounded-lg bg-ink-50 px-4 py-3">
-              <dt className="font-medium text-ink-700">Combined</dt>
-              <dd className="text-lg font-bold text-ink-900">
-                {formatPrice(completedValue + acceptedValue)}
               </dd>
             </div>
           </dl>

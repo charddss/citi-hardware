@@ -101,7 +101,6 @@ export function createDemoCatalogApi() {
       const db = loadDb()
       const keys = [
         'reservation_expiration_hours',
-        'quotation_expiry_days',
         'default_low_stock_threshold',
         'store_name',
         'store_address',
