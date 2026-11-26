@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Check, Menu, User } from 'lucide-react'
 import { AdminSidebar } from '../components/layout/AdminSidebar.jsx'
-import { DemoBanner } from '../components/layout/DemoBanner.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   useMarkAllNotificationsRead,
@@ -137,7 +136,6 @@ export default function AdminLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-ink-50">
-      <DemoBanner />
       <div className="flex flex-1">
         <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="flex min-w-0 flex-1 flex-col">

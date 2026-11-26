@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Hammer } from 'lucide-react'
+import { PRODUCT_IMAGES } from '../../data/product-images.js'
 
 const CATEGORY_ICONS = {
   'Cement & Construction': '🧱',
@@ -13,17 +15,30 @@ const CATEGORY_ICONS = {
   'Building Accessories': '🔩',
 }
 
+// The manifest stores root-absolute paths (/images/products/...); prefix the
+// Vite base so images resolve both at "/" and at "/citihardware/".
+function resolveImage(product) {
+  if (product?.image_url) return product.image_url
+  const mapped = PRODUCT_IMAGES[product?.name]
+  if (!mapped) return ''
+  const base = import.meta.env.BASE_URL || '/'
+  return `${base}${mapped.replace(/^\//, '')}`
+}
+
 export function ProductImage({ product, className = '', rounded = 'rounded-lg' }) {
-  if (product?.image_url) {
+  const src = resolveImage(product)
+  // Remember which src failed (rather than a boolean) so switching to another
+  // product's image automatically retries without needing an effect.
+  const [failedSrc, setFailedSrc] = useState('')
+
+  if (src && failedSrc !== src) {
     return (
       <img
-        src={product.image_url}
-        alt={product.name}
+        src={src}
+        alt={product?.name || 'Product'}
         loading="lazy"
         className={`h-full w-full object-cover ${className}`}
-        onError={(e) => {
-          e.currentTarget.style.display = 'none'
-        }}
+        onError={() => setFailedSrc(src)}
       />
     )
   }
